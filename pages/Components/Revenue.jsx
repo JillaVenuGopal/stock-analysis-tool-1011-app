@@ -11,13 +11,28 @@ const styles = (theme) => ({
     padding: "15px",
     justifyContent: "center",
     backgroundColor: "inherit",
+    color: "inherit",
     "&:hover": {
       backgroundColor: "#15DB95",
-      color: "#0D19A3",
+      color: "#000000", // Changed for better contrast
+    },
+    "&:focus-visible": {
+      outline: `3px solid ${theme.palette.primary.main}`,
+      outlineOffset: "2px",
     },
   },
   navlink: {
     textDecoration: "none",
+    display: "block",
+    width: "100%",
+  },
+  loadingContainer: {
+    display: "flex",
+    justifyContent: "center",
+    paddingTop: "25px",
+  },
+  container: {
+    padding: "25px",
   },
 });
 
@@ -47,7 +62,7 @@ class Revenue extends React.Component {
     if (
       topCompaniesRevenue != null &&
       topCompaniesRevenue.length !== 0 &&
-      prevdate == curdate
+      prevdate === curdate
     ) {
       return;
     }
@@ -59,7 +74,7 @@ class Revenue extends React.Component {
         if (s.status === 200) {
           let companyStockDetails = s.data;
           companyStockDetails.sort((a, b) => {
-            return a["Revenue"] - b["Revenue"];
+            return b["Revenue"] - a["Revenue"]; // Descending order
           });
           companyStockDetails = companyStockDetails.slice(0, this.state.num);
           let topCompaniesRevenue = [];
@@ -89,40 +104,44 @@ class Revenue extends React.Component {
   render() {
     const { classes } = this.props;
     return (
-      <React.Fragment>
-        <div
-          style={{
-            padding: "25px",
-          }}
-        >
-          {this.state.loading ? (
-            <Loader style={{ paddingLeft: "50%" }} />
-          ) : (
-            <div>
-              <Paper elevation={0} className={classes.paper}>
-                <Typography variant="h4">
-                  Top {this.state.num} Companies Revenue wise
-                </Typography>
-              </Paper>
+      <main className={classes.container} aria-label="Top companies revenue list">
+        {this.state.loading ? (
+          <div className={classes.loadingContainer} role="status" aria-live="polite" aria-busy="true">
+            <Loader
+              type="ThreeDots"
+              color="#15DB95"
+              height={80}
+              width={80}
+              aria-label="Loading top companies revenue data"
+            />
+          </div>
+        ) : (
+          <section>
+            <h2>Top {this.state.num} Companies Revenue wise</h2>
+            <ul aria-label="List of top companies by revenue">
               {this.state.topCompaniesRevenue.map((company) => {
                 return (
-                  <NavLink
-                    className={classes.navlink}
-                    key={company.toString()}
-                    to={{
-                      pathname: "/companydetails/" + company,
-                    }}
-                  >
-                    <Paper elevation={0} className={classes.paper}>
-                      <Typography variant="h6">{company}</Typography>
-                    </Paper>
-                  </NavLink>
+                  <li key={company.toString()}>
+                    <NavLink
+                      className={classes.navlink}
+                      to={{
+                        pathname: "/companydetails/" + company,
+                      }}
+                      aria-label={`View details for company ${company}`}
+                    >
+                      <Paper elevation={0} className={classes.paper} tabIndex={-1}>
+                        <Typography component="span" variant="h3">
+                          {company}
+                        </Typography>
+                      </Paper>
+                    </NavLink>
+                  </li>
                 );
               })}
-            </div>
-          )}
-        </div>
-      </React.Fragment>
+            </ul>
+          </section>
+        )}
+      </main>
     );
   }
 }

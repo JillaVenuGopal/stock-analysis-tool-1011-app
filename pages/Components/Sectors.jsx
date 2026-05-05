@@ -2,11 +2,10 @@ import { TextField, withStyles, Grid } from "@material-ui/core";
 import { Autocomplete } from "@material-ui/lab";
 import { withRouter } from "react-router-dom";
 import dynamic from "next/dynamic";
-
-const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
-
 import axios from "axios";
 import React from "react";
+
+const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 const styles = (theme) => ({
   chart: {
@@ -70,7 +69,7 @@ class Sectors extends React.Component {
             fontSize: "24px",
             fontWeight: "bold",
             fontFamily: undefined,
-            color: "blue",
+            color: "#003366", // Dark blue with better contrast
             display: "flex",
             justifyContent: "center"
           }
@@ -125,6 +124,8 @@ class Sectors extends React.Component {
         }
       }
     };
+    this.sectorInputRef = React.createRef();
+    this.companyInputRef = React.createRef();
   }
 
   componentDidMount = () => {
@@ -171,7 +172,11 @@ class Sectors extends React.Component {
     if (val === null) {
       this.setState(
         { selectedSector: "", selectedSectorCompanies: [] },
-        () => {}
+        () => {
+          if (this.sectorInputRef.current) {
+            this.sectorInputRef.current.focus();
+          }
+        }
       );
     } else {
       this.setState(
@@ -179,7 +184,11 @@ class Sectors extends React.Component {
           selectedSector: val,
           selectedSectorCompanies: this.state.sectors[val]
         },
-        () => {}
+        () => {
+          if (this.companyInputRef.current) {
+            this.companyInputRef.current.focus();
+          }
+        }
       );
     }
   };
@@ -188,16 +197,20 @@ class Sectors extends React.Component {
     const { history } = this.props;
     if (val === null) {
       history.push("/");
+      if (this.companyInputRef.current) {
+        this.companyInputRef.current.focus();
+      }
     } else {
       this.setState({ selectedCompany: val }, () => {
         history.push("companydetails/" + val);
       });
     }
   };
+
   render() {
     const { classes } = this.props;
     return (
-      <React.Fragment>
+      <main aria-label="Sectors Overview">
         <div
           style={{
             padding: "25px"
@@ -207,7 +220,7 @@ class Sectors extends React.Component {
           <Grid
             container
             direction="column"
-            justify="center"
+            justifyContent="center"
             alignItems="center"
           >
             <Grid item>
@@ -219,44 +232,72 @@ class Sectors extends React.Component {
                   onChange={(e, val) => {
                     this.selectedSector(e, val);
                   }}
-                  id="search for sector"
+                  id="sector-autocomplete"
                   freeSolo
-                  options={Object.keys(this.state.sectors).map(
-                    (sector) => sector
-                  )}
+                  options={Object.keys(this.state.sectors).map((sector) => sector)}
                   getOptionLabel={(option) => option}
+                  inputValue={this.state.selectedSector}
+                  onInputChange={(event, newInputValue) => {
+                    this.setState({ selectedSector: newInputValue });
+                  }}
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="search for sector"
+                      inputRef={this.sectorInputRef}
+                      label="Search for sector"
                       margin="normal"
                       variant="outlined"
+                      inputProps={{
+                        ...params.inputProps,
+                        'aria-label': 'Search for sector',
+                        role: 'combobox',
+                        'aria-autocomplete': 'list',
+                        'aria-expanded': params.InputProps ? params.InputProps['aria-expanded'] : undefined,
+                        'aria-controls': 'sector-autocomplete-listbox'
+                      }}
                     />
                   )}
+                  ListboxProps={{
+                    id: 'sector-autocomplete-listbox'
+                  }}
                 />
               )}
             </Grid>
             <Grid item>
               {this.state.selectedSectorCompanies.length !== 0 && (
                 <Autocomplete
-                  style={{ width: 400, align: "center" }}
+                  style={{ width: 400, textAlign: "center" }}
                   onChange={(e, val) => {
                     this.selectedCompany(val);
                   }}
-                  id="search for companies"
+                  id="company-autocomplete"
                   freeSolo
-                  options={this.state.selectedSectorCompanies.map(
-                    (company) => company
-                  )}
+                  options={this.state.selectedSectorCompanies.map((company) => company)}
                   getOptionLabel={(option) => option}
+                  inputValue={this.state.selectedCompany}
+                  onInputChange={(event, newInputValue) => {
+                    this.setState({ selectedCompany: newInputValue });
+                  }}
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="search for company"
+                      inputRef={this.companyInputRef}
+                      label="Search for company"
                       margin="normal"
                       variant="outlined"
+                      inputProps={{
+                        ...params.inputProps,
+                        'aria-label': 'Search for company',
+                        role: 'combobox',
+                        'aria-autocomplete': 'list',
+                        'aria-expanded': params.InputProps ? params.InputProps['aria-expanded'] : undefined,
+                        'aria-controls': 'company-autocomplete-listbox'
+                      }}
                     />
                   )}
+                  ListboxProps={{
+                    id: 'company-autocomplete-listbox'
+                  }}
                 />
               )}
             </Grid>
@@ -266,11 +307,13 @@ class Sectors extends React.Component {
                 series={this.state.series}
                 key="chart"
                 type="bar"
+                aria-label="Bar chart showing number of companies per sector"
+                role="img"
               />
             </Grid>
           </Grid>
         </div>
-      </React.Fragment>
+      </main>
     );
   }
 }

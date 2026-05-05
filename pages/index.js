@@ -2,13 +2,10 @@ import React from "react";
 import ReactDOM from "react-dom";
 import App from "./App";
 
-// ReactDOM.render(
-//   <React.StrictMode>
-//     <App />
-//   </React.StrictMode>,
-//   document.getElementById("root")
-// );
-
 export default function Home() {
-  return <App />;
+  return (
+    <main role="main" tabIndex={-1} aria-label="Application main content">
+      <App />
+    </main>
+  );
 }

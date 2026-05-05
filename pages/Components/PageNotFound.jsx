@@ -1,5 +1,5 @@
-import { Typography } from "@material-ui/core";
 import React from "react";
+import { Typography } from "@material-ui/core";
 
 class PageNotFound extends React.Component {
   componentDidMount = () => {
@@ -8,15 +8,11 @@ class PageNotFound extends React.Component {
 
   render() {
     return (
-      <React.Fragment>
-        <div
-          style={{
-            padding: "25px",
-          }}
-        >
-          <Typography variant="h4">PageNotFound</Typography>
-        </div>
-      </React.Fragment>
+      <main role="main" aria-labelledby="page-title" style={{ padding: "2rem" }}>
+        <Typography id="page-title" variant="h1" component="h1" gutterBottom>
+          Page Not Found
+        </Typography>
+      </main>
     );
   }
 }

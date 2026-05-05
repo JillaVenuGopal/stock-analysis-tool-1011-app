@@ -1,71 +1,75 @@
-const { MongoClient } = require("mongodb");
-const bcrypt = require("bcrypt");
-// Replace the following with your Atlas connection string
-const uri =
-  "mongodb+srv://saikr789:3DdY2U1ycupXHUnW@cluster0.pzkng.mongodb.net/stock-analysis-tool-1011?retryWrites=true&w=majority";
+import { MongoClient } from "mongodb";
+import bcrypt from "bcrypt";
+
+// Use environment variables for sensitive credentials
+const uri = process.env.MONGODB_URI;
 const client = new MongoClient(uri, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 });
 
-// The database to use
-const dbName = "stock-analysis-tool-1011";
+const dbName = process.env.DB_NAME || "stock-analysis-tool-1011";
 
-async function run(email, password, firstName, lastName) {
+async function run({ email, password, firstName, lastName }) {
   try {
     await client.connect();
-    console.log("Connected correctly to server");
     const db = client.db(dbName);
-    // Use the collection "userdetails"
     const col = db.collection("userdetails");
-    let passwordHash = "";
-    await bcrypt.hash(password, 10).then(async (hash) => {
-      passwordHash = hash;
-    });
-    // Construct a document
-    let personDocument = {
+
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    const personDocument = {
       firstName: firstName,
       lastName: lastName,
       email: email,
       password: passwordHash,
     };
-    console.log(personDocument);
-    // Find if already present document
+
     const present = await col.findOne({ email: email });
     let status = "";
+
     if (present == null) {
-      // Insert a single document, wait for promise so we can read it back
-      const p = await col.insertOne(personDocument);
+      await col.insertOne(personDocument);
       status = "account created successfully";
     } else {
       status = "account already exists";
     }
-    // await client.close();
+
     return status;
   } catch (err) {
-    console.log(err.stack);
-    // await client.close();
-
+    console.error(err.stack);
     return "account creation error";
+  } finally {
+    await client.close();
   }
 }
 
-export default async (req, res, next) => {
+export default async (req, res) => {
   try {
-    const email = req.query["email"];
-    const password = req.query["password"];
-    const firstName = req.query["firstName"];
-    const lastName = req.query["lastName"];
-    run(email, password, firstName, lastName)
-      .then((status) => {
-        res.send({ status: status });
-      })
-      .catch((e) => {
-        console.log(e);
-        res.send({ status: "account creation error" });
-      });
+    if (req.method !== "POST") {
+      res.status(405).json({ status: "Method Not Allowed" });
+      return;
+    }
+
+    // Accept data from request body (POST) instead of query parameters
+    const { email, password, firstName, lastName } = req.body || {};
+
+    if (!email || !password || !firstName || !lastName) {
+      res.status(400).json({ status: "Missing required fields" });
+      return;
+    }
+
+    const status = await run({ email, password, firstName, lastName });
+
+    if (status === "account created successfully") {
+      res.status(201).json({ status });
+    } else if (status === "account already exists") {
+      res.status(409).json({ status });
+    } else {
+      res.status(500).json({ status });
+    }
   } catch (error) {
-    console.log(error);
-    res.status(404).send({ status: "account creation error" });
+    console.error(error);
+    res.status(500).json({ status: "account creation error" });
   }
 };

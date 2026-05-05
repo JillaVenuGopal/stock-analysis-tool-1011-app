@@ -4,8 +4,13 @@ class Performance extends React.Component {
   componentDidMount = () => {
     console.log("Performance");
   };
+
   render() {
-    return <React.Fragment>Performance</React.Fragment>;
+    return (
+      <main aria-label="Performance metrics">
+        <h1>Performance</h1>
+      </main>
+    );
   }
 }
 

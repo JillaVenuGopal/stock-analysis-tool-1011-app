@@ -47,7 +47,9 @@ const styles = (theme) => ({
     transition: theme.transitions.create(["margin", "width"], {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen
-    })
+    }),
+    backgroundColor: "#0D19A3", // Dark blue background for better contrast
+    color: "#FFFFFF" // White text for better contrast
   },
   appBarShift: {
     width: `calc(100% - ${drawerWidth}px)`,
@@ -55,7 +57,9 @@ const styles = (theme) => ({
     transition: theme.transitions.create(["margin", "width"], {
       easing: theme.transitions.easing.easeOut,
       duration: theme.transitions.duration.enteringScreen
-    })
+    }),
+    backgroundColor: "#0D19A3", // Consistent dark blue background
+    color: "#FFFFFF" // White text
   },
   menuButton: {
     marginRight: theme.spacing(2)
@@ -80,7 +84,9 @@ const styles = (theme) => ({
     padding: theme.spacing(2),
     // necessary for content to be below app bar
     ...theme.mixins.toolbar,
-    justifyContent: "center"
+    justifyContent: "space-between",
+    backgroundColor: "#15DB95",
+    color: "#0D19A3"
   },
   content: {
     flexGrow: 1,
@@ -141,17 +147,17 @@ class Home extends React.Component {
           className={clsx(classes.appBar, {
             [classes.appBarShift]: open
           })}
-          style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}
+          // Removed inline styles in favor of classes for better maintainability
         >
           <Toolbar>
             <IconButton
               color="inherit"
-              aria-label="open drawer"
+              aria-label="Open navigation drawer"
               onClick={this.handleDrawerOpen}
               edge="start"
               className={clsx(classes.menuButton, open && classes.hide)}
             >
-              <MenuIcon />
+              <MenuIcon aria-hidden="true" />
             </IconButton>
             <NavigationBar />
           </Toolbar>
@@ -165,22 +171,26 @@ class Home extends React.Component {
             classes={{
               paper: classes.drawerPaper
             }}
+            role="navigation"
+            aria-label="Main navigation drawer"
           >
-            <div
-              className={classes.drawerHeader}
-              style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}
-            >
-              <Typography variant="h4">Stock Vestor</Typography>
-              <IconButton onClick={this.handleDrawerClose}>
+            <div className={classes.drawerHeader}>
+              <Typography variant="h2" component="h2" id="drawer-title">
+                Stock Vestor
+              </Typography>
+              <IconButton
+                onClick={this.handleDrawerClose}
+                aria-label="Close navigation drawer"
+              >
                 {theme.direction === "ltr" ? (
-                  <ChevronLeftIcon />
+                  <ChevronLeftIcon aria-hidden="true" />
                 ) : (
-                  <ChevronRightIcon />
+                  <ChevronRightIcon aria-hidden="true" />
                 )}
               </IconButton>
             </div>
             <Divider />
-            <SideBar />
+            <SideBar aria-labelledby="drawer-title" />
           </Drawer>
           <main
             className={clsx(classes.content, {
