@@ -1,31 +1,39 @@
 const axios = require("axios");
-export default (req, res, next) => {
+
+export default async (req, res, next) => {
   try {
     let company = req.query["company"];
     const companydetailsURL =
       "https://raw.githubusercontent.com/saikr789/stock-analysis-tool-1011-data/master/Data/companies.json";
 
-    axios
-      .get(companydetailsURL)
-      .then((s) => {
-        if (s.status === 200) {
-          const companies = s.data;
-          if (company === undefined) {
-            res.send(companies);
-          } else {
-            company = company.toUpperCase();
-            res.send(companies[company]);
-          }
+    // Validate input - company must be a string if provided
+    if (company !== undefined && typeof company !== 'string') {
+      res.status(400).json({ error: "Invalid 'company' query parameter. Must be a string." });
+      return;
+    }
+
+    const response = await axios.get(companydetailsURL);
+
+    if (response.status === 200) {
+      const companies = response.data;
+
+      res.setHeader('Content-Type', 'application/json');
+
+      if (company === undefined) {
+        res.status(200).json(companies);
+      } else {
+        company = company.toUpperCase();
+        if (companies.hasOwnProperty(company)) {
+          res.status(200).json(companies[company]);
         } else {
-          res.status(404).send({ error: "error" });
+          res.status(404).json({ error: `Company '${company}' not found.` });
         }
-      })
-      .catch((error) => {
-        console.log(error);
-        res.status(404).send({ error: "error" });
-      });
+      }
+    } else {
+      res.status(502).json({ error: "Failed to retrieve company data." });
+    }
   } catch (error) {
-    console.log(error);
-    res.status(404).send({ error: "error" });
+    console.error(error);
+    res.status(500).json({ error: "Internal server error." });
   }
 };

@@ -1,25 +1,21 @@
 const axios = require("axios");
 
-export default (req, res) => {
+export default async (req, res) => {
   try {
     const companywithidURL =
       "https://raw.githubusercontent.com/saikr789/stock-analysis-tool-1011-data/master/Data/companywithid.json";
-    axios
-      .get(companywithidURL)
-      .then((s) => {
-        if (s.status === 200) {
-          const companyNames = Object.keys(s.data);
-          res.send(companyNames);
-        } else {
-          res.status(404).send({ error: "error" });
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-        res.status(404).send({ error: "error" });
-      });
+    const response = await axios.get(companywithidURL);
+    if (response.status === 200) {
+      const companyNames = Object.keys(response.data);
+      res.setHeader('Content-Type', 'application/json');
+      res.status(200).send(JSON.stringify(companyNames));
+    } else {
+      res.setHeader('Content-Type', 'application/json');
+      res.status(404).send(JSON.stringify({ error: "Resource not found" }));
+    }
   } catch (error) {
-    console.log(error);
-    res.status(404).send({ error: "error" });
+    console.error(error);
+    res.setHeader('Content-Type', 'application/json');
+    res.status(500).send(JSON.stringify({ error: "Internal server error" }));
   }
 };

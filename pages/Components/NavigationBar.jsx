@@ -15,6 +15,7 @@ import React from "react";
 import { NavLink, withRouter } from "react-router-dom";
 import axios from "axios";
 import AccountCircleIcon from "@material-ui/icons/AccountCircle";
+
 const styles = (theme) => ({
   root: {
     flexGrow: 1
@@ -24,15 +25,21 @@ const styles = (theme) => ({
     color: theme.palette.text.secondary
   },
   link: {
-    textDecoration: "initial"
+    textDecoration: "initial",
+    outline: "none",
+    '&:focus-visible': {
+      outline: '3px solid #1976d2',
+      outlineOffset: '2px'
+    }
   },
   typography: {
     padding: 20
   },
   grid: {
-    "&:hover": {
-      backgroundColor: "#F4E4C1",
-      color: "#E4C580"
+    '&:hover, &:focus-visible': {
+      backgroundColor: '#F4E4C1',
+      color: '#E4C580',
+      outline: 'none'
     }
   },
   largeIcon: {
@@ -41,17 +48,16 @@ const styles = (theme) => ({
     fontSize: 25
   },
   tooltip: {
-    // backgroundColor: "#15DB95",
-    backgroundColor: "#f0f0f0",
-    color: "#000000",
-    maxWidth: "none"
+    backgroundColor: '#f0f0f0',
+    color: '#000000',
+    maxWidth: 'none'
   },
   primary: {
     fontSize: 14
   },
   outline: {
-    borderWidth: "2px",
-    borderColor: "#ff0000 !important"
+    borderWidth: '2px',
+    borderColor: '#ff0000 !important'
   }
 });
 
@@ -60,7 +66,6 @@ class NavigationBar extends React.Component {
     super(props);
     this.state = {
       selectedCompany: " "
-      // companyNames: JSON.parse(localStorage.getItem("companyNames")) || [],
     };
   }
 
@@ -77,53 +82,24 @@ class NavigationBar extends React.Component {
 
   componentDidMount = () => {
     console.log("NavigationBar");
-    // const companyNames = JSON.parse(localStorage.getItem("companyNames"));
-    // if (companyNames != null) {
-    //   return;
-    // }
-
-    // this.getCompanyNames();
   };
-
-  // getCompanyNames = () => {
-  //   axios
-  //     .get("/api/companynames")
-  //     .then((s) => {
-  //       if (s.status === 200) {
-  //         this.setState({ companyNames: s.data }, () => {
-  //           localStorage.setItem(
-  //             "companyNames",
-  //             JSON.stringify(this.state.companyNames)
-  //           );
-  //         });
-  //       } else {
-  //         this.setState({ companyNames: [] });
-  //       }
-  //     })
-  //     .catch((e) => console.log(e));
-  // };
 
   render() {
     const { classes, history, theme } = this.props;
     const logged = JSON.parse(localStorage.getItem("logged"));
     let details = JSON.parse(localStorage.getItem("details")) || [];
-    // const firstName = JSON.parse(localStorage.getItem("firstName"));
-    // const lastName = JSON.parse(localStorage.getItem("lastName"));
-    // const userName = firstName + " " + lastName;
-    // const email = JSON.parse(localStorage.getItem("email"));
-    // details.push(userName);
-    // details.push(email);
-    // console.log(details);
+
     return (
       <React.Fragment>
         <Grid container className={classes.root} spacing={1}>
           <Grid item xs={11}>
-            <Grid container justify="center">
+            <Grid container justifyContent="center" role="navigation" aria-label="Primary">
               <Grid item className={classes.grid}>
                 <NavLink
                   to="/home"
                   className={classes.link}
                   activeStyle={{ color: "blue" }}
+                  tabIndex={0}
                 >
                   <Typography className={classes.typography} variant="h4">
                     Home
@@ -136,12 +112,14 @@ class NavigationBar extends React.Component {
                   to="/about"
                   className={classes.link}
                   activeStyle={{ color: "blue" }}
+                  tabIndex={0}
                 >
                   <Typography className={classes.typography} variant="h4">
                     About
                   </Typography>
                 </NavLink>
               </Grid>
+
               <Tooltip
                 classes={{ tooltip: classes.tooltip }}
                 title={
@@ -150,12 +128,16 @@ class NavigationBar extends React.Component {
                   </Typography>
                 }
                 interactive
+                enterTouchDelay={0}
+                leaveTouchDelay={3000}
               >
                 <Grid item className={classes.grid}>
                   <NavLink
                     to="/comparison"
                     className={classes.link}
                     activeStyle={{ color: "blue" }}
+                    tabIndex={0}
+                    aria-describedby="tooltip-comparison"
                   >
                     <Typography className={classes.typography} variant="h4">
                       Comparison
@@ -163,6 +145,7 @@ class NavigationBar extends React.Component {
                   </NavLink>
                 </Grid>
               </Tooltip>
+
               <Tooltip
                 classes={{ tooltip: classes.tooltip }}
                 title={
@@ -171,12 +154,16 @@ class NavigationBar extends React.Component {
                   </Typography>
                 }
                 interactive
+                enterTouchDelay={0}
+                leaveTouchDelay={3000}
               >
                 <Grid item className={classes.grid}>
                   <NavLink
                     to="/simulation"
                     className={classes.link}
                     activeStyle={{ color: "blue" }}
+                    tabIndex={0}
+                    aria-describedby="tooltip-simulation"
                   >
                     <Typography className={classes.typography} variant="h4">
                       Simulation
@@ -184,85 +171,92 @@ class NavigationBar extends React.Component {
                   </NavLink>
                 </Grid>
               </Tooltip>
+
               {logged == null || logged === false ? (
                 <Grid item className={classes.grid}>
                   <NavLink
                     to="/login"
                     className={classes.link}
                     activeStyle={{ color: "blue" }}
+                    tabIndex={0}
                   >
                     <Typography className={classes.typography} variant="h4">
                       Sign In
                     </Typography>
                   </NavLink>
                 </Grid>
-              ) : (
-                <span />
-              )}
+              ) : null}
+
               {logged == null || logged === false ? (
                 <Grid item className={classes.grid}>
                   <NavLink
                     to="/signup"
                     className={classes.link}
                     activeStyle={{ color: "blue" }}
+                    tabIndex={0}
                   >
                     <Typography className={classes.typography} variant="h4">
                       Sign Up
                     </Typography>
                   </NavLink>
                 </Grid>
-              ) : (
-                <span />
-              )}
+              ) : null}
             </Grid>
           </Grid>
+
           <Grid item xs={1}>
-            <Grid container justify="flex-end">
-              {logged == true ? (
+            <Grid container justifyContent="flex-end" role="region" aria-label="User menu">
+              {logged === true ? (
                 <Grid item>
                   <Tooltip
                     classes={{ tooltip: classes.tooltip }}
                     interactive
                     title={
-                      <List>
-                        {Object.keys(details).map((key) => {
-                          if (key === "_id" || key == "password") {
-                            return;
-                          }
-                          const value = details[key];
-                          return (
-                            <ListItem key={key}>
-                              <ListItemText
-                                primary={value}
-                                classes={{ primary: classes.primary }}
-                              ></ListItemText>
-                            </ListItem>
-                          );
-                        })}
-                        <ListItem>
-                          <Button
-                            variant="outlined"
-                            classes={{ outlined: classes.outline }}
-                            onClick={() => {
-                              window.localStorage.clear();
-                              // localStorage.setItem("logged", JSON.stringify(false));
-                              history.push("/");
-                            }}
-                          >
-                            Log Out
-                          </Button>
-                        </ListItem>
-                      </List>
+                      <nav aria-label="User details and actions">
+                        <List>
+                          {Object.keys(details).map((key) => {
+                            if (key === "_id" || key === "password") {
+                              return null;
+                            }
+                            const value = details[key];
+                            return (
+                              <ListItem key={key}>
+                                <ListItemText
+                                  primary={value}
+                                  classes={{ primary: classes.primary }}
+                                />
+                              </ListItem>
+                            );
+                          })}
+                          <ListItem>
+                            <Button
+                              variant="outlined"
+                              classes={{ outlined: classes.outline }}
+                              onClick={() => {
+                                window.localStorage.clear();
+                                history.push("/");
+                              }}
+                              aria-label="Log out"
+                              tabIndex={0}
+                            >
+                              Log Out
+                            </Button>
+                          </ListItem>
+                        </List>
+                      </nav>
                     }
+                    enterTouchDelay={0}
+                    leaveTouchDelay={3000}
                   >
-                    <IconButton>
+                    <IconButton
+                      aria-label="User account details and actions"
+                      tabIndex={0}
+                    >
                       <AccountCircleIcon className={classes.largeIcon} />
                     </IconButton>
                   </Tooltip>
                 </Grid>
-              ) : (
-                <span />
-              )}
+              ) : null}
             </Grid>
           </Grid>
         </Grid>
@@ -270,6 +264,5 @@ class NavigationBar extends React.Component {
     );
   }
 }
-export default withStyles(styles, { withTheme: true })(
-  withRouter(NavigationBar)
-);
+
+export default withStyles(styles, { withTheme: true })(withRouter(NavigationBar));

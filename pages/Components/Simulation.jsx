@@ -19,10 +19,13 @@ import { withStyles } from "@material-ui/core/styles";
 
 const styles = (theme) => ({
   tooltip: {
-    // backgroundColor: "#15DB95",
-    backgroundColor: "#f0f0f0",
-    color: "#000000",
+    backgroundColor: "#000000",
+    color: "#FFFFFF",
     maxWidth: "none"
+  },
+  focusVisible: {
+    outline: `2px solid ${theme.palette.primary.main}`,
+    outlineOffset: '2px'
   }
 });
 
@@ -54,7 +57,7 @@ class Simulation extends React.Component {
     if (days == prevdays && prevdate == curdate) {
       return;
     }
-    this.setState({ days: days }, () => {
+    this.setState({ days: days, tooltipopen: false }, () => {
       localStorage.setItem("days", JSON.stringify(this.state.days));
     });
 
@@ -97,7 +100,7 @@ class Simulation extends React.Component {
   exportToCSV = () => {
     return (
       <GridToolbarContainer>
-        <GridToolbarExport />
+        <GridToolbarExport aria-label="Export data to CSV" />
       </GridToolbarContainer>
     );
   };
@@ -106,6 +109,9 @@ class Simulation extends React.Component {
     const today = new Date();
     let logged = JSON.parse(localStorage.getItem("logged"));
     const { classes } = this.props;
+    const selectId = "days-select-label";
+    const tooltipId = "days-tooltip";
+
     return (
       <React.Fragment>
         <div
@@ -118,17 +124,25 @@ class Simulation extends React.Component {
             classes={{ tooltip: classes.tooltip }}
             title={
               <Typography variant="h6" className={classes.primary}>
-                sign in to access
+                Sign in to access
               </Typography>
             }
             interactive
+            aria-describedby={this.state.tooltipopen ? tooltipId : undefined}
+            disableFocusListener
+            disableHoverListener
+            disableTouchListener
           >
-            <FormControl style={{ minWidth: "150px" }} variant="outlined">
-              <InputLabel>days</InputLabel>
+            <FormControl
+              style={{ minWidth: "150px" }}
+              variant="outlined"
+              aria-describedby={this.state.tooltipopen ? tooltipId : undefined}
+            >
+              <InputLabel id={selectId}>Days</InputLabel>
               <Select
                 style={{ width: "100%" }}
-                labelId="days"
-                id="days"
+                labelId={selectId}
+                id="days-select"
                 onChange={(e) => {
                   const val = e.target.value;
                   if (logged === true) {
@@ -141,10 +155,19 @@ class Simulation extends React.Component {
                   }
                 }}
                 value={this.state.days}
+                aria-describedby={this.state.tooltipopen ? tooltipId : undefined}
+                MenuProps={{
+                  PaperProps: {
+                    'aria-label': 'Select number of days'
+                  }
+                }}
+                classes={{
+                  root: classes.focusVisible
+                }}
               >
                 {[30, 60, 90, 180, 360, 720].map((period) => {
                   return (
-                    <MenuItem key={period.toString()} value={period}>
+                    <MenuItem key={period.toString()} value={period} aria-label={`${period} days`}>
                       {period}
                     </MenuItem>
                   );
@@ -154,19 +177,26 @@ class Simulation extends React.Component {
           </Tooltip>
 
           {this.state.loading ? (
-            <Loader />
+            <div role="status" aria-live="polite" aria-busy="true" style={{ display: 'flex', justifyContent: 'center', marginTop: '20px' }}>
+              <Loader
+                type="ThreeDots"
+                color="#15DB95"
+                height={80}
+                width={80}
+                aria-label="Loading data"
+              />
+            </div>
           ) : (
-            this.state.rows != 0 && (
+            this.state.rows.length !== 0 && (
               <DataGrid
                 rows={this.state.rows}
                 columns={this.state.cols}
                 autoHeight
                 disableSelectionOnClick
-                // hideFooterPagination
-                // hideFooter
                 components={{
                   Toolbar: this.exportToCSV
                 }}
+                aria-label="Simulation data grid"
               />
             )
           )}

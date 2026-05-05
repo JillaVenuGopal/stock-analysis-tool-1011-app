@@ -1,24 +1,28 @@
-const axios = require("axios");
+const axios = require('axios');
 
-export default (req, res, next) => {
+export default async (req, res, next) => {
+  const sectorsURL = 'https://raw.githubusercontent.com/saikr789/stock-analysis-tool-1011-data/master/Data/sectors.json';
   try {
-    const sectorsURL =
-      "https://raw.githubusercontent.com/saikr789/stock-analysis-tool-1011-data/master/Data/sectors.json";
-    axios
-      .get(sectorsURL)
-      .then((s) => {
-        if (s.status === 200) {
-          res.send(s.data);
-        } else {
-          res.status(404).send({ error: "error" });
+    const response = await axios.get(sectorsURL);
+    if (response.status === 200) {
+      res.status(200).json(response.data);
+    } else {
+      res.status(response.status).json({
+        error: {
+          code: response.status,
+          message: 'Failed to fetch sector data.',
+          details: response.statusText || 'Unknown error occurred.'
         }
-      })
-      .catch((error) => {
-        console.log(error);
-        res.status(404).send({ error: "error" });
       });
+    }
   } catch (error) {
-    console.log(error);
-    res.status(404).send({ error: "error" });
+    console.error('Error fetching sector data:', error.message || error);
+    res.status(500).json({
+      error: {
+        code: 500,
+        message: 'Internal server error while fetching sector data.',
+        details: error.message || 'Unknown error occurred.'
+      }
+    });
   }
 };

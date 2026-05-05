@@ -31,7 +31,8 @@ class Main extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
-      companyNames: JSON.parse(localStorage.getItem("companyNames")) || []
+      companyNames: JSON.parse(localStorage.getItem("companyNames")) || [],
+      selectedCompany: null
     };
   }
 
@@ -78,30 +79,26 @@ class Main extends React.Component {
     const { classes } = this.props;
     return (
       <React.Fragment>
-        {/* <img
-          src="/images/stockbg.png"
-          style={{
-            zIndex: -1,
-            position: "absolute",
-            width: "100%",
-            backgroundSize: "contain",
-          }}
-        /> */}
         <div
+          role="img"
+          aria-label="Background image showing stock market related graphics"
           style={{
             backgroundImage: `url(${"/images/stockbg.png"})`,
             height: "600px",
             width: "100%",
-            marginTop: 20
+            marginTop: 20,
+            backgroundSize: "contain",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center"
           }}
         >
           <Grid
             container
             direction="column"
-            justify="center"
+            justifyContent="center"
             alignItems="center"
           >
-            <Grid item container justify="center" alignItems="center">
+            <Grid item container justifyContent="center" alignItems="center">
               <Grid item>
                 <Typography
                   variant="h4"
@@ -114,7 +111,7 @@ class Main extends React.Component {
                 </Typography>
               </Grid>
               <Grid item>
-                <TrendingUpIcon style={{ fontSize: 80 }} />
+                <TrendingUpIcon style={{ fontSize: 80 }} aria-hidden="true" />
               </Grid>
             </Grid>
             <Grid item>
@@ -123,48 +120,60 @@ class Main extends React.Component {
               </Typography>
             </Grid>
             <Grid item>
-              {/* <Tooltip
+              <Tooltip
                 title={
-                  logged == null || logged == false ? (
-                    <Typography variant="h5">sign in to access</Typography>
+                  logged == null || logged === false ? (
+                    <Typography variant="h5">Sign in to access</Typography>
                   ) : (
                     <span />
                   )
                 }
                 classes={{ tooltip: classes.tooltip }}
-              > */}
-              <Autocomplete
-                // disabled={logged != true}
-                style={{
-                  width: 400
-                }}
-                id="search for companies"
-                freeSolo
-                onChange={(e, val) => {
-                  this.selectedCompany(e, val);
-                }}
-                options={this.state.companyNames.map(
-                  (companyname) => companyname
-                )}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="search for companies"
-                    margin="normal"
-                    variant="outlined"
-                    InputLabelProps={{
-                      style: { color: "#ff0000" }
-                    }}
-                    InputProps={{
-                      ...params.InputProps,
-                      classes: {
-                        notchedOutline: classes.notchedOutline
-                      }
-                    }}
-                  />
-                )}
-              />
-              {/* </Tooltip> */}
+                enterTouchDelay={0}
+                aria-live="polite"
+              >
+                <Autocomplete
+                  disabled={logged !== true}
+                  style={{
+                    width: 400
+                  }}
+                  id="company-search"
+                  freeSolo
+                  onChange={(e, val) => {
+                    this.selectedCompany(e, val);
+                  }}
+                  options={this.state.companyNames.map(
+                    (companyname) => companyname
+                  )}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Search for companies"
+                      margin="normal"
+                      variant="outlined"
+                      InputLabelProps={{
+                        style: { color: "#b71c1c" }, // Darker red for better contrast
+                        htmlFor: "company-search"
+                      }}
+                      inputProps={{
+                        ...params.inputProps,
+                        'aria-autocomplete': 'list',
+                        'aria-controls': 'company-search-listbox',
+                        id: 'company-search'
+                      }}
+                      InputProps={{
+                        ...params.InputProps,
+                        classes: {
+                          notchedOutline: classes.notchedOutline
+                        }
+                      }}
+                    />
+                  )}
+                  ListboxProps={{
+                    id: 'company-search-listbox'
+                  }}
+                />
+              </Tooltip>
             </Grid>
           </Grid>
         </div>

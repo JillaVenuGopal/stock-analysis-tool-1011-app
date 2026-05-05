@@ -70,7 +70,7 @@ class Sectors extends React.Component {
             fontSize: "24px",
             fontWeight: "bold",
             fontFamily: undefined,
-            color: "blue",
+            color: "#003366", // Changed to dark blue for better contrast
             display: "flex",
             justifyContent: "center"
           }
@@ -194,20 +194,23 @@ class Sectors extends React.Component {
       });
     }
   };
+
   render() {
     const { classes } = this.props;
     return (
-      <React.Fragment>
+      <main aria-label="Sectors overview and selection">
         <div
           style={{
             padding: "25px"
           }}
         >
-          <div className={classes.divchart}></div>
+          <div className={classes.divchart} aria-live="polite" aria-atomic="true" aria-relevant="additions removals">
+            {/* Chart container with live region to announce updates */}
+          </div>
           <Grid
             container
             direction="column"
-            justify="center"
+            justifyContent="center"
             alignItems="center"
           >
             <Grid item>
@@ -219,58 +222,75 @@ class Sectors extends React.Component {
                   onChange={(e, val) => {
                     this.selectedSector(e, val);
                   }}
-                  id="search for sector"
+                  id="sector-autocomplete"
                   freeSolo
-                  options={Object.keys(this.state.sectors).map(
-                    (sector) => sector
-                  )}
+                  options={Object.keys(this.state.sectors).map((sector) => sector)}
                   getOptionLabel={(option) => option}
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="search for sector"
+                      label="Search for sector"
                       margin="normal"
                       variant="outlined"
+                      inputProps={{
+                        ...params.inputProps,
+                        'aria-describedby': 'sector-autocomplete-desc'
+                      }}
+                      aria-required="false"
                     />
                   )}
+                  aria-describedby="sector-autocomplete-desc"
                 />
               )}
+              <p id="sector-autocomplete-desc" className="sr-only">
+                Type to search and select a sector. You can enter free text.
+              </p>
             </Grid>
             <Grid item>
               {this.state.selectedSectorCompanies.length !== 0 && (
                 <Autocomplete
-                  style={{ width: 400, align: "center" }}
+                  style={{ width: 400, textAlign: "center" }}
                   onChange={(e, val) => {
                     this.selectedCompany(val);
                   }}
-                  id="search for companies"
+                  id="company-autocomplete"
                   freeSolo
-                  options={this.state.selectedSectorCompanies.map(
-                    (company) => company
-                  )}
+                  options={this.state.selectedSectorCompanies.map((company) => company)}
                   getOptionLabel={(option) => option}
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="search for company"
+                      label="Search for company"
                       margin="normal"
                       variant="outlined"
+                      inputProps={{
+                        ...params.inputProps,
+                        'aria-describedby': 'company-autocomplete-desc'
+                      }}
+                      aria-required="false"
                     />
                   )}
+                  aria-describedby="company-autocomplete-desc"
                 />
               )}
+              <p id="company-autocomplete-desc" className="sr-only">
+                Type to search and select a company. You can enter free text.
+              </p>
             </Grid>
             <Grid item style={{ width: "75%" }}>
-              <Chart
-                options={this.state.options}
-                series={this.state.series}
-                key="chart"
-                type="bar"
-              />
+              <section aria-label="Sectors overview chart">
+                <Chart
+                  options={this.state.options}
+                  series={this.state.series}
+                  key="chart"
+                  type="bar"
+                  aria-hidden="true"
+                />
+              </section>
             </Grid>
           </Grid>
         </div>
-      </React.Fragment>
+      </main>
     );
   }
 }

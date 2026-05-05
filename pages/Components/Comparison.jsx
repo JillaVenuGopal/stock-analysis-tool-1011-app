@@ -24,7 +24,6 @@ import Dashboard from "./Dashboard";
 
 const styles = (theme) => ({
   tooltip: {
-    // backgroundColor: "#15DB95",
     backgroundColor: "#f0f0f0",
     color: "#000000",
     maxWidth: "none"
@@ -102,7 +101,7 @@ class Comparison extends React.Component {
 
   onClickSubmit = async () => {
     if (this.state.selectedCompanies.length < 2) {
-      this.setState({ error: "select atleast two companies" }, () => {});
+      this.setState({ error: "Select at least two companies" }, () => {});
       return;
     } else {
       this.setState({ error: "", loading: true }, () => {});
@@ -156,101 +155,105 @@ class Comparison extends React.Component {
     let logged = JSON.parse(localStorage.getItem("logged"));
     const { classes } = this.props;
     return (
-      <React.Fragment>
-        <div
-          style={{
-            padding: "25px"
-          }}
+      <main aria-label="Company Comparison Section" style={{ padding: "25px" }}>
+        <Grid
+          container
+          spacing={2}
+          direction="row"
+          justifyContent="flex-start"
+          alignItems="center"
+          role="form"
+          aria-describedby="form-instructions"
         >
-          <Grid
-            container
-            spacing={2}
-            direction="row"
-            justify="flex-start"
-            alignItems="center"
-          >
-            <Grid item xs={4}>
-              <Autocomplete
-                multiple
-                value={this.state.firstCompany}
-                onChange={(e, company, reason, detail) => {
-                  if (reason === "remove-option") {
-                    let companies = this.state.stockdetails;
-                    delete companies[detail.option];
-                    this.setState({ stockdetails: companies }, () => {});
-                  } else {
-                    this.setState({ selectedCompanies: company }, () => {});
-                  }
-                }}
-                id="select multiple companies"
-                freeSolo
-                options={this.state.companyNames.map(
-                  (companyname) => companyname
-                )}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="select multiple companies"
-                    margin="normal"
-                    variant="outlined"
-                    helperText={this.state.error}
-                    error={this.state.error !== ""}
-                  />
-                )}
-              />
-            </Grid>
-            <Grid item>
-              <FormControl style={{ minWidth: "150px" }} variant="outlined">
-                <InputLabel>trading period</InputLabel>
-                <Select
-                  style={{ width: "100%" }}
-                  labelId="trading period"
-                  id="trading"
-                  onChange={(e) => {
-                    this.setState(
-                      { selectedTimePeriod: e.target.value },
-                      () => {}
-                    );
-                  }}
-                  value={this.state.selectedTimePeriod}
-                >
-                  {Object.keys(this.state.timePeriod).map((period) => {
-                    return (
-                      <MenuItem
-                        key={period.toString()}
-                        value={this.state.timePeriod[period]}
-                      >
-                        {period}
-                      </MenuItem>
-                    );
-                  })}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={2}>
-              <TextField
-                type="number"
-                style={{ width: "100%" }}
-                inputProps={{ min: "-100", max: "100", step: "0.01" }}
-                label="rate of growth"
-                variant="outlined"
-                value={this.state.rate}
-                onChange={(e) => {
-                  this.setState({ rate: e.target.value });
-                }}
-              />
-            </Grid>
-            <Grid item>
-              <Tooltip
-                open={this.state.tooltipopen}
-                classes={{ tooltip: classes.tooltip }}
-                title={
-                  <Typography variant="h6" className={classes.primary}>
-                    sign in to access
-                  </Typography>
+          <Grid item xs={4}>
+            <Autocomplete
+              multiple
+              value={this.state.selectedCompanies}
+              onChange={(e, company, reason, detail) => {
+                if (reason === "remove-option") {
+                  let companies = { ...this.state.stockdetails };
+                  delete companies[detail.option];
+                  this.setState({ stockdetails: companies }, () => {});
+                  this.setState({ selectedCompanies: company }, () => {});
+                } else {
+                  this.setState({ selectedCompanies: company }, () => {});
                 }
-                interactive
+              }}
+              id="select-multiple-companies"
+              freeSolo
+              options={this.state.companyNames.map((companyname) => companyname)}
+              getOptionLabel={(option) => option}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Select multiple companies"
+                  margin="normal"
+                  variant="outlined"
+                  helperText={this.state.error || "Select at least two companies"}
+                  error={this.state.error !== ""}
+                  id="select-multiple-companies-input"
+                  aria-describedby={this.state.error !== "" ? "company-error-text" : undefined}
+                  aria-invalid={this.state.error !== ""}
+                />
+              )}
+              aria-labelledby="select-multiple-companies-label"
+            />
+          </Grid>
+          <Grid item>
+            <FormControl style={{ minWidth: "150px" }} variant="outlined" required>
+              <InputLabel id="trading-period-label">Trading period</InputLabel>
+              <Select
+                style={{ width: "100%" }}
+                labelId="trading-period-label"
+                id="trading-period"
+                onChange={(e) => {
+                  this.setState({ selectedTimePeriod: e.target.value }, () => {});
+                }}
+                value={this.state.selectedTimePeriod}
+                label="Trading period"
+                aria-required="true"
               >
+                {Object.keys(this.state.timePeriod).map((periodKey) => {
+                  return (
+                    <MenuItem key={periodKey.toString()} value={this.state.timePeriod[periodKey]}>
+                      {periodKey}
+                    </MenuItem>
+                  );
+                })}
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid item xs={2}>
+            <TextField
+              type="number"
+              style={{ width: "100%" }}
+              inputProps={{ min: "-100", max: "100", step: "0.01", "aria-describedby": "rate-helper-text" }}
+              label="Rate of growth"
+              variant="outlined"
+              value={this.state.rate}
+              onChange={(e) => {
+                this.setState({ rate: e.target.value });
+              }}
+              aria-describedby="rate-helper-text"
+              aria-invalid={false}
+            />
+            <Typography variant="caption" id="rate-helper-text">
+              Enter a rate between -100 and 100
+            </Typography>
+          </Grid>
+          <Grid item>
+            <Tooltip
+              open={this.state.tooltipopen}
+              classes={{ tooltip: classes.tooltip }}
+              title={
+                <Typography variant="h6" className={classes.primary} id="signin-tooltip">
+                  Sign in to access
+                </Typography>
+              }
+              interactive
+              aria-describedby={this.state.tooltipopen ? "signin-tooltip" : undefined}
+            >
+              <span>
                 <Button
                   variant="outlined"
                   size="large"
@@ -261,65 +264,73 @@ class Comparison extends React.Component {
                       this.setState({ tooltipopen: true });
                     }
                   }}
+                  aria-describedby={this.state.tooltipopen ? "signin-tooltip" : undefined}
+                  aria-haspopup="true"
                 >
                   Submit
                 </Button>
-              </Tooltip>
-            </Grid>
+              </span>
+            </Tooltip>
           </Grid>
-          <Divider />
-          <Divider />
-          {this.state.loading ? (
-            <Loader style={{ paddingLeft: "50%" }} />
-          ) : (
-            this.state.stockdetails.length !== 0 && (
-              <Grid
-                container
-                spacing={1}
-                direction="row"
-                justify="flex-start"
-                alignItems="center"
-              >
-                {Object.keys(this.state.stockdetails).map((company) => {
-                  const element = this.state.stockdetails[company];
-                  return (
-                    <Grid item xs={6} key={company.toString()}>
-                      <Paper
-                        style={{
-                          display: "flex",
-                          padding: "15px",
-                          margin: "15px",
-                          justifyContent: "center"
+        </Grid>
+        <Divider />
+        <Divider />
+        {this.state.loading ? (
+          <div role="status" aria-live="polite" aria-busy="true" style={{ paddingLeft: "50%" }}>
+            <Loader />
+            <span className="sr-only">Loading data...</span>
+          </div>
+        ) : (
+          this.state.stockdetails && Object.keys(this.state.stockdetails).length > 0 && (
+            <Grid
+              container
+              spacing={1}
+              direction="row"
+              justifyContent="flex-start"
+              alignItems="center"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {Object.keys(this.state.stockdetails).map((company) => {
+                const element = this.state.stockdetails[company];
+                return (
+                  <Grid item xs={6} key={company.toString()}>
+                    <Paper
+                      style={{
+                        display: "flex",
+                        padding: "15px",
+                        margin: "15px",
+                        justifyContent: "center"
+                      }}
+                      role="region"
+                      aria-label={`Stock details for ${element["company"]}`}
+                    >
+                      <NavLink
+                        to={{
+                          pathname: "companydetails/" + element["company"]
                         }}
+                        aria-label={`View details for ${element["company"]}`}
+                        activeClassName="active"
+                        exact
                       >
-                        <NavLink
-                          to={{
-                            pathname: "companydetails/" + element["company"]
-                          }}
-                        >
-                          <Typography variant="h6">
-                            {element["company"]}
-                          </Typography>
-                        </NavLink>
-                      </Paper>
-                      <Typography variant="h6">
-                        In the last {period[element["totalNumberOfDays"]]}, for{" "}
-                        {element["percentOfPositiveDays"]} percent of trading
-                        days {","} positive close price growth rate was more
-                        than {element["rate"]} %
-                      </Typography>
-                      <Divider />
-                      <Divider />
-                      <Typography variant="h6">
-                        In the last {period[element["totalNumberOfDays"]]}, for{" "}
-                        {element["percentOfNegativeDays"]} percent of trading
-                        days {","} negative close price growth rate was less
-                        than {element["rate"]} %
-                      </Typography>
-                      <Dashboard company={element["company"]} />
+                        <Typography variant="h6" tabIndex={0}>
+                          {element["company"]}
+                        </Typography>
+                      </NavLink>
+                    </Paper>
+                    <Typography variant="h6">
+                      In the last {period[element["totalNumberOfDays"]]}, for {element["percentOfPositiveDays"]} percent of trading days, positive close price growth rate was more than {element["rate"]} %
+                    </Typography>
+                    <Divider />
+                    <Divider />
+                    <Typography variant="h6">
+                      In the last {period[element["totalNumberOfDays"]]}, for {element["percentOfNegativeDays"]} percent of trading days, negative close price growth rate was less than {element["rate"]} %
+                    </Typography>
+                    <Dashboard company={element["company"]} />
+                    <div aria-label={`Additional stock details for ${element["company"]}`}>
                       {Object.keys(element).map((key) => {
                         if (key.toLowerCase() === "company") {
-                          return;
+                          return null;
                         }
                         let res = key + " : " + element[key];
                         return (
@@ -329,17 +340,18 @@ class Comparison extends React.Component {
                             variant="outlined"
                             label={res}
                             style={{ margin: "5px" }}
+                            tabIndex={0}
                           />
                         );
                       })}
-                    </Grid>
-                  );
-                })}
-              </Grid>
-            )
-          )}
-        </div>
-      </React.Fragment>
+                    </div>
+                  </Grid>
+                );
+              })}
+            </Grid>
+          )
+        )}
+      </main>
     );
   }
 }

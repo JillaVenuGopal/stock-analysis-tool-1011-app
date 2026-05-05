@@ -1,61 +1,68 @@
-const { MongoClient } = require("mongodb");
-const bcrypt = require("bcrypt");
-// Replace the following with your Atlas connection string
-const uri =
-  "mongodb+srv://saikr789:3DdY2U1ycupXHUnW@cluster0.pzkng.mongodb.net/stock-analysis-tool-1011?retryWrites=true&w=majority";
+import { MongoClient } from 'mongodb';
+import bcrypt from 'bcrypt';
+import dotenv from 'dotenv';
+dotenv.config();
+
+const uri = process.env.MONGODB_URI;
 const client = new MongoClient(uri, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 });
 
-// The database to use
-const dbName = "stock-analysis-tool-1011";
+const dbName = process.env.DB_NAME || 'stock-analysis-tool-1011';
 
 async function run(email, password) {
   try {
     await client.connect();
-    console.log("Connected correctly to server");
     const db = client.db(dbName);
-    const col = db.collection("userdetails");
-    let present = await col.findOne({ email: email });
-    let status = "";
+    const col = db.collection('userdetails');
+    const present = await col.findOne({ email: email });
 
-    if (present == null) {
-      status = "account doesnt exists";
-      present = {};
-    } else {
-      const passwordHash = present.password;
-      const success = await bcrypt.compare(password, passwordHash);
-      if (success) {
-        status = "login success";
-      } else {
-        status = "invalid credentials";
-        present = {};
-      }
+    if (!present) {
+      // Do not reveal if account exists
+      return ['invalid credentials', {}];
     }
-    // await client.close();
-    return [status, present];
+
+    const passwordHash = present.password;
+    const success = await bcrypt.compare(password, passwordHash);
+    if (success) {
+      return ['login success', present];
+    } else {
+      return ['invalid credentials', {}];
+    }
   } catch (err) {
-    // await client.close();
-    console.log(err.stack);
-    return ["error", {}];
+    console.error(err.stack);
+    return ['error', {}];
+  } finally {
+    await client.close();
   }
 }
 
-export default async (req, res, next) => {
+export default async (req, res) => {
   try {
-    const email = req.query["email"];
-    const password = req.query["password"];
-    run(email, password)
-      .then((status) => {
-        res.send({ status: status[0], details: status[1] });
-      })
-      .catch((e) => {
-        console.log(e);
-        res.send({ status: "error" });
-      });
+    // Accept credentials only via POST body for security
+    if (req.method !== 'POST') {
+      return res.status(405).send({ status: 'method not allowed' });
+    }
+
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).send({ status: 'missing credentials' });
+    }
+
+    const [status, details] = await run(email, password);
+
+    if (status === 'login success') {
+      return res.status(200).send({ status, details });
+    } else if (status === 'invalid credentials') {
+      // Use 401 Unauthorized for invalid credentials
+      return res.status(401).send({ status });
+    } else {
+      return res.status(500).send({ status });
+    }
   } catch (error) {
-    console.log(error);
-    res.status(404).send({ created: "error" });
+    console.error(error);
+    return res.status(500).send({ status: 'error' });
   }
 };

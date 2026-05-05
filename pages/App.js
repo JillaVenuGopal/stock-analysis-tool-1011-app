@@ -6,7 +6,12 @@ class App extends React.Component {
   render() {
     return (
       <HashRouter>
-        <Home />
+        {/* Skip link to allow keyboard users to bypass navigation */}
+        <a href="#main-content" className="ig-skip-link">Skip to main content</a>
+        {/* Main landmark region for assistive technologies */}
+        <main id="main-content" tabIndex={-1}>
+          <Home />
+        </main>
       </HashRouter>
     );
   }

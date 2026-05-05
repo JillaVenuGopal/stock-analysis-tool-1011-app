@@ -58,6 +58,10 @@ class Dashboard extends React.Component {
           },
           toolbar: {
             autoSelected: "zoom"
+          },
+          // Add aria-label for chart container
+          aria: {
+            label: "Stock Price Movement chart showing stock prices over time"
           }
         },
         stroke: {
@@ -327,106 +331,53 @@ class Dashboard extends React.Component {
     return (
       <React.Fragment>
         {this.state.loading ? (
-          <Loader style={{ paddingLeft: "50%" }} />
+          <Loader
+            style={{ paddingLeft: "50%" }}
+            role="alert"
+            aria-live="assertive"
+            aria-busy="true"
+            aria-label="Loading data"
+          />
         ) : (
           this.state.error !== true && (
             <div>
-              <Divider />
-              <Divider />
-              <Divider />
-              <ButtonGroup color="primary" className={classes.buttongroup}>
-                <Button
-                  key="7"
-                  value="7"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 7 ? "green" : "",
-                    color: this.state.selectedPeriod == 7 ? "white" : ""
-                  }}
-                  selected
-                >
-                  7D
-                </Button>
-                <Button
-                  key="30"
-                  value="30"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 30 ? "green" : "",
-                    color: this.state.selectedPeriod == 30 ? "white" : ""
-                  }}
-                >
-                  1M
-                </Button>
-                <Button
-                  key="90"
-                  value="90"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 90 ? "green" : "",
-                    color: this.state.selectedPeriod == 90 ? "white" : ""
-                  }}
-                >
-                  3M
-                </Button>
-                <Button
-                  key="180"
-                  value="180"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 180 ? "green" : "",
-                    color: this.state.selectedPeriod == 180 ? "white" : ""
-                  }}
-                >
-                  6M
-                </Button>
-                <Button
-                  key="360"
-                  value="360"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 360 ? "green" : "",
-                    color: this.state.selectedPeriod == 360 ? "white" : ""
-                  }}
-                >
-                  1Y
-                </Button>
-                <Button
-                  key="1800"
-                  value="1800"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 1800 ? "green" : "",
-                    color: this.state.selectedPeriod == 1800 ? "white" : ""
-                  }}
-                >
-                  5Y
-                </Button>
-                <Button
-                  key="all"
-                  value="all"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == "all" ? "green" : "",
-                    color: this.state.selectedPeriod == "all" ? "white" : ""
-                  }}
-                >
-                  All
-                </Button>
+              <Divider component="hr" />
+              {/* Removed extra Dividers to avoid redundant landmarks */}
+              <ButtonGroup
+                color="primary"
+                className={classes.buttongroup}
+                role="group"
+                aria-label="Select time period for stock price chart"
+              >
+                {[
+                  { key: "7", label: "7D", value: "7" },
+                  { key: "30", label: "1M", value: "30" },
+                  { key: "90", label: "3M", value: "90" },
+                  { key: "180", label: "6M", value: "180" },
+                  { key: "360", label: "1Y", value: "360" },
+                  { key: "1800", label: "5Y", value: "1800" },
+                  { key: "all", label: "All", value: "all" }
+                ].map(({ key, label, value }) => (
+                  <Button
+                    key={key}
+                    value={value}
+                    className={classes.button}
+                    onClick={this.selectedPeriod}
+                    aria-pressed={this.state.selectedPeriod.toString() === value.toString()}
+                    style={{
+                      backgroundColor:
+                        this.state.selectedPeriod.toString() === value.toString()
+                          ? "green"
+                          : "",
+                      color:
+                        this.state.selectedPeriod.toString() === value.toString()
+                          ? "white"
+                          : ""
+                    }}
+                  >
+                    {label}
+                  </Button>
+                ))}
               </ButtonGroup>
               <div className={classes.divchart}>
                 <Chart
@@ -434,6 +385,8 @@ class Dashboard extends React.Component {
                   series={this.state.series}
                   key="chart"
                   className={classes.chart}
+                  aria-label="Stock price movement chart"
+                  role="img"
                 />
               </div>
             </div>

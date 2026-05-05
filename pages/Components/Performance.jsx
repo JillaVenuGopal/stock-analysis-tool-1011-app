@@ -5,7 +5,7 @@ class Performance extends React.Component {
     console.log("Performance");
   };
   render() {
-    return <React.Fragment>Performance</React.Fragment>;
+    return <main aria-label="Performance section"><h1>Performance</h1></main>;
   }
 }
 

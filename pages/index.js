@@ -2,13 +2,13 @@ import React from "react";
 import ReactDOM from "react-dom";
 import App from "./App";
 
-// ReactDOM.render(
-//   <React.StrictMode>
-//     <App />
-//   </React.StrictMode>,
-//   document.getElementById("root")
-// );
-
 export default function Home() {
-  return <App />;
+  return (
+    <main role="main" id="main-content">
+      <a href="#main-content" className="ig-skip-link">
+        Skip to main content
+      </a>
+      <App />
+    </main>
+  );
 }
