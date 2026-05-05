@@ -70,7 +70,7 @@ class Sectors extends React.Component {
             fontSize: "24px",
             fontWeight: "bold",
             fontFamily: undefined,
-            color: "blue",
+            color: "#003366", // Changed to dark blue for better contrast
             display: "flex",
             justifyContent: "center"
           }
@@ -122,6 +122,12 @@ class Sectors extends React.Component {
               return val;
             }
           }
+        },
+        // Added ARIA attributes for chart accessibility
+        aria: {
+          enabled: true,
+          role: 'img',
+          label: 'Bar chart showing number of companies per sector'
         }
       }
     };
@@ -194,71 +200,93 @@ class Sectors extends React.Component {
       });
     }
   };
+
   render() {
     const { classes } = this.props;
     return (
-      <React.Fragment>
-        <div
-          style={{
-            padding: "25px"
-          }}
+      <main aria-label="Sectors overview">
+        <section
+          style={{ padding: "25px" }}
+          aria-describedby="sector-selection-description"
         >
           <div className={classes.divchart}></div>
           <Grid
             container
             direction="column"
-            justify="center"
+            justifyContent="center"
             alignItems="center"
           >
             <Grid item>
               {this.state.sectors.length !== 0 && (
                 <Autocomplete
-                  style={{
-                    width: 400
-                  }}
+                  style={{ width: 400 }}
                   onChange={(e, val) => {
                     this.selectedSector(e, val);
                   }}
-                  id="search for sector"
+                  id="sector-autocomplete"
                   freeSolo
-                  options={Object.keys(this.state.sectors).map(
-                    (sector) => sector
-                  )}
+                  options={Object.keys(this.state.sectors).map((sector) => sector)}
                   getOptionLabel={(option) => option}
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="search for sector"
+                      label="Search for sector"
                       margin="normal"
                       variant="outlined"
+                      inputProps={{
+                        ...params.inputProps,
+                        'aria-describedby': 'sector-selection-description',
+                        role: 'combobox',
+                        'aria-autocomplete': 'list',
+                        'aria-expanded': params.InputProps ? params.InputProps['aria-expanded'] : undefined,
+                        'aria-controls': 'sector-autocomplete-listbox'
+                      }}
                     />
                   )}
+                  ListboxProps={{
+                    id: 'sector-autocomplete-listbox'
+                  }}
                 />
               )}
+              <p id="sector-selection-description" style={{position: 'absolute', left: '-9999px', height: '1px', width: '1px', overflow: 'hidden'}}>
+                Select or type a sector to filter companies.
+              </p>
             </Grid>
             <Grid item>
               {this.state.selectedSectorCompanies.length !== 0 && (
                 <Autocomplete
-                  style={{ width: 400, align: "center" }}
+                  style={{ width: 400 }}
                   onChange={(e, val) => {
                     this.selectedCompany(val);
                   }}
-                  id="search for companies"
+                  id="company-autocomplete"
                   freeSolo
-                  options={this.state.selectedSectorCompanies.map(
-                    (company) => company
-                  )}
+                  options={this.state.selectedSectorCompanies.map((company) => company)}
                   getOptionLabel={(option) => option}
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="search for company"
+                      label="Search for company"
                       margin="normal"
                       variant="outlined"
+                      inputProps={{
+                        ...params.inputProps,
+                        'aria-describedby': 'company-selection-description',
+                        role: 'combobox',
+                        'aria-autocomplete': 'list',
+                        'aria-expanded': params.InputProps ? params.InputProps['aria-expanded'] : undefined,
+                        'aria-controls': 'company-autocomplete-listbox'
+                      }}
                     />
                   )}
+                  ListboxProps={{
+                    id: 'company-autocomplete-listbox'
+                  }}
                 />
               )}
+              <p id="company-selection-description" style={{position: 'absolute', left: '-9999px', height: '1px', width: '1px', overflow: 'hidden'}}>
+                Select or type a company to view details.
+              </p>
             </Grid>
             <Grid item style={{ width: "75%" }}>
               <Chart
@@ -266,11 +294,13 @@ class Sectors extends React.Component {
                 series={this.state.series}
                 key="chart"
                 type="bar"
+                aria-label="Bar chart showing number of companies per sector"
+                role="img"
               />
             </Grid>
           </Grid>
-        </div>
-      </React.Fragment>
+        </section>
+      </main>
     );
   }
 }

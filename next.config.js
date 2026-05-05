@@ -6,16 +6,16 @@ module.exports = {
   exportPathMap: async () => {
     return {
       "/home": { page: "/Components/Home" },
-      "/simulation": { page: "/Components/Home" },
-      "/sectors": { page: "/Components/Home" },
-      "/revenue": { page: "/Components/Home" },
-      "/performance": { page: "/Components/Home" },
-      "/comparision": { page: "/Components/Home" },
-      "/sp500": { page: "/Components/Home" },
-      "/login": { page: "/Components/Home" },
-      "/about": { page: "/Components/Home" },
-      "/top/:num/:type": { page: "/Components/Home" },
-      "/companydetails/:name": { page: "/Components/Home" },
+      "/simulation": { page: "/Components/Simulation" },
+      "/sectors": { page: "/Components/Sectors" },
+      "/revenue": { page: "/Components/Revenue" },
+      "/performance": { page: "/Components/Performance" },
+      "/comparision": { page: "/Components/Comparision" },
+      "/sp500": { page: "/Components/SP500" },
+      "/login": { page: "/Components/Login" },
+      "/about": { page: "/Components/About" },
+      "/top/10/growth": { page: "/Components/Top" },
+      "/companydetails/apple": { page: "/Components/CompanyDetails" },
     };
   },
 };

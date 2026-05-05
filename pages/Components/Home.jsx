@@ -20,6 +20,7 @@ import {
   withRouter,
   Redirect
 } from "react-router-dom";
+import FocusTrap from 'focus-trap-react';
 
 import About from "./About";
 import CompanyDetails from "./CompanyDetails";
@@ -47,7 +48,9 @@ const styles = (theme) => ({
     transition: theme.transitions.create(["margin", "width"], {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen
-    })
+    }),
+    backgroundColor: "#007A33", // Updated to IG green for better contrast
+    color: "#FFFFFF" // White text for contrast
   },
   appBarShift: {
     width: `calc(100% - ${drawerWidth}px)`,
@@ -68,7 +71,9 @@ const styles = (theme) => ({
     flexShrink: 0
   },
   drawerPaper: {
-    width: drawerWidth
+    width: drawerWidth,
+    backgroundColor: "#FFFFFF",
+    color: "#000000"
   },
   avatar: {
     width: theme.spacing(10),
@@ -78,13 +83,11 @@ const styles = (theme) => ({
     display: "flex",
     alignItems: "center",
     padding: theme.spacing(2),
-    // necessary for content to be below app bar
     ...theme.mixins.toolbar,
-    justifyContent: "center"
+    justifyContent: "space-between"
   },
   content: {
     flexGrow: 1,
-    // padding: theme.spacing(3),
     transition: theme.transitions.create("margin", {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen
@@ -106,6 +109,7 @@ class Home extends React.Component {
     this.state = {
       open: false
     };
+    this.drawerRef = React.createRef();
   }
 
   componentDidMount = () => {
@@ -118,16 +122,32 @@ class Home extends React.Component {
   };
 
   handleDrawerOpen = () => {
-    this.setState({ open: true });
+    this.setState({ open: true }, () => {
+      // Focus first focusable element inside drawer after open
+      if (this.drawerRef.current) {
+        const focusable = this.drawerRef.current.querySelector(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable) {
+          focusable.focus();
+        }
+      }
+    });
   };
 
   handleDrawerClose = () => {
-    this.setState({ open: false });
+    this.setState({ open: false }, () => {
+      // Return focus to menu button
+      if (this.menuButtonRef) {
+        this.menuButtonRef.focus();
+      }
+    });
   };
 
   modifyOpen = (e) => {
     this.setState({ open: false });
   };
+
   render() {
     const { classes, theme } = this.props;
     const open = this.state.open;
@@ -141,15 +161,18 @@ class Home extends React.Component {
           className={clsx(classes.appBar, {
             [classes.appBarShift]: open
           })}
-          style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}
+          // Removed inline styles, moved to styles for contrast
         >
           <Toolbar>
             <IconButton
               color="inherit"
-              aria-label="open drawer"
+              aria-label="Open navigation drawer"
+              aria-expanded={open}
+              aria-controls="navigation-drawer"
               onClick={this.handleDrawerOpen}
               edge="start"
               className={clsx(classes.menuButton, open && classes.hide)}
+              ref={(ref) => (this.menuButtonRef = ref)}
             >
               <MenuIcon />
             </IconButton>
@@ -157,31 +180,47 @@ class Home extends React.Component {
           </Toolbar>
         </AppBar>
         <div className={classes.root}>
-          <Drawer
-            className={classes.drawer}
-            variant="persistent"
-            anchor="left"
-            open={open}
-            classes={{
-              paper: classes.drawerPaper
-            }}
-          >
-            <div
-              className={classes.drawerHeader}
-              style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}
+          <FocusTrap active={open} focusTrapOptions={{
+            clickOutsideDeactivates: true,
+            escapeDeactivates: true,
+            fallbackFocus: '#navigation-drawer'
+          }}>
+            <Drawer
+              className={classes.drawer}
+              variant="persistent"
+              anchor="left"
+              open={open}
+              classes={{
+                paper: classes.drawerPaper
+              }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="drawer-title"
+              id="navigation-drawer"
+              ref={this.drawerRef}
             >
-              <Typography variant="h4">Stock Vestor</Typography>
-              <IconButton onClick={this.handleDrawerClose}>
-                {theme.direction === "ltr" ? (
-                  <ChevronLeftIcon />
-                ) : (
-                  <ChevronRightIcon />
-                )}
-              </IconButton>
-            </div>
-            <Divider />
-            <SideBar />
-          </Drawer>
+              <div
+                className={classes.drawerHeader}
+                style={{ backgroundColor: "#007A33", color: "#FFFFFF" }}
+              >
+                <Typography variant="h4" id="drawer-title" component="h2">
+                  Stock Vestor
+                </Typography>
+                <IconButton
+                  onClick={this.handleDrawerClose}
+                  aria-label="Close navigation drawer"
+                >
+                  {theme.direction === "ltr" ? (
+                    <ChevronLeftIcon />
+                  ) : (
+                    <ChevronRightIcon />
+                  )}
+                </IconButton>
+              </div>
+              <Divider />
+              <SideBar />
+            </Drawer>
+          </FocusTrap>
           <main
             className={clsx(classes.content, {
               [classes.contentShift]: open

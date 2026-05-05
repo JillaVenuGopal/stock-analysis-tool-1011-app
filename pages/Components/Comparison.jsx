@@ -24,7 +24,6 @@ import Dashboard from "./Dashboard";
 
 const styles = (theme) => ({
   tooltip: {
-    // backgroundColor: "#15DB95",
     backgroundColor: "#f0f0f0",
     color: "#000000",
     maxWidth: "none"
@@ -102,7 +101,7 @@ class Comparison extends React.Component {
 
   onClickSubmit = async () => {
     if (this.state.selectedCompanies.length < 2) {
-      this.setState({ error: "select atleast two companies" }, () => {});
+      this.setState({ error: "Select at least two companies" }, () => {});
       return;
     } else {
       this.setState({ error: "", loading: true }, () => {});
@@ -151,6 +150,10 @@ class Comparison extends React.Component {
     this.setState({ stockdetails: stockdetails, loading: false }, () => {});
   };
 
+  handleTooltipClose = () => {
+    this.setState({ tooltipopen: false });
+  };
+
   render() {
     const period = underscore.invert(this.state.timePeriod);
     let logged = JSON.parse(localStorage.getItem("logged"));
@@ -166,46 +169,59 @@ class Comparison extends React.Component {
             container
             spacing={2}
             direction="row"
-            justify="flex-start"
+            justifyContent="flex-start"
             alignItems="center"
           >
             <Grid item xs={4}>
               <Autocomplete
                 multiple
-                value={this.state.firstCompany}
+                value={this.state.selectedCompanies}
                 onChange={(e, company, reason, detail) => {
                   if (reason === "remove-option") {
-                    let companies = this.state.stockdetails;
+                    let companies = { ...this.state.stockdetails };
                     delete companies[detail.option];
                     this.setState({ stockdetails: companies }, () => {});
+                    // Also remove from selectedCompanies
+                    const newSelected = this.state.selectedCompanies.filter(
+                      (c) => c !== detail.option
+                    );
+                    this.setState({ selectedCompanies: newSelected });
                   } else {
                     this.setState({ selectedCompanies: company }, () => {});
                   }
                 }}
-                id="select multiple companies"
+                id="select-multiple-companies"
                 freeSolo
                 options={this.state.companyNames.map(
                   (companyname) => companyname
                 )}
+                getOptionLabel={(option) => option}
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label="select multiple companies"
+                    label="Select multiple companies"
                     margin="normal"
                     variant="outlined"
                     helperText={this.state.error}
                     error={this.state.error !== ""}
+                    inputProps={{
+                      ...params.inputProps,
+                      'aria-describedby': this.state.error ? 'company-error-text' : undefined
+                    }}
+                    id="select-multiple-companies-input"
+                    aria-labelledby="select-multiple-companies-label"
                   />
                 )}
+                aria-labelledby="select-multiple-companies-label"
               />
             </Grid>
             <Grid item>
-              <FormControl style={{ minWidth: "150px" }} variant="outlined">
-                <InputLabel>trading period</InputLabel>
+              <FormControl style={{ minWidth: "150px" }} variant="outlined" error={false}>
+                <InputLabel id="trading-period-label">Trading period</InputLabel>
                 <Select
                   style={{ width: "100%" }}
-                  labelId="trading period"
-                  id="trading"
+                  labelId="trading-period-label"
+                  id="trading-period"
                   onChange={(e) => {
                     this.setState(
                       { selectedTimePeriod: e.target.value },
@@ -213,6 +229,7 @@ class Comparison extends React.Component {
                     );
                   }}
                   value={this.state.selectedTimePeriod}
+                  label="Trading period"
                 >
                   {Object.keys(this.state.timePeriod).map((period) => {
                     return (
@@ -231,13 +248,20 @@ class Comparison extends React.Component {
               <TextField
                 type="number"
                 style={{ width: "100%" }}
-                inputProps={{ min: "-100", max: "100", step: "0.01" }}
-                label="rate of growth"
+                inputProps={{
+                  min: "-100",
+                  max: "100",
+                  step: "0.01",
+                  'aria-describedby': 'rate-helper-text'
+                }}
+                label="Rate of growth"
                 variant="outlined"
                 value={this.state.rate}
                 onChange={(e) => {
                   this.setState({ rate: e.target.value });
                 }}
+                helperText="Enter a value between -100 and 100"
+                id="rate-of-growth"
               />
             </Grid>
             <Grid item>
@@ -245,39 +269,57 @@ class Comparison extends React.Component {
                 open={this.state.tooltipopen}
                 classes={{ tooltip: classes.tooltip }}
                 title={
-                  <Typography variant="h6" className={classes.primary}>
-                    sign in to access
+                  <Typography variant="h6" className={classes.primary} id="tooltip-signin">
+                    Sign in to access
                   </Typography>
                 }
                 interactive
+                onClose={this.handleTooltipClose}
+                disableFocusListener
+                disableHoverListener
+                disableTouchListener
+                aria-describedby={this.state.tooltipopen ? 'tooltip-signin' : undefined}
               >
-                <Button
-                  variant="outlined"
-                  size="large"
-                  onClick={() => {
-                    if (logged === true) {
-                      this.onClickSubmit();
-                    } else {
-                      this.setState({ tooltipopen: true });
-                    }
-                  }}
-                >
-                  Submit
-                </Button>
+                <span>
+                  {/* span wrapper to allow tooltip on disabled button if needed */}
+                  <Button
+                    variant="outlined"
+                    size="large"
+                    onClick={() => {
+                      if (logged === true) {
+                        this.onClickSubmit();
+                      } else {
+                        this.setState({ tooltipopen: true });
+                      }
+                    }}
+                    aria-describedby={this.state.tooltipopen ? 'tooltip-signin' : undefined}
+                    aria-label="Submit comparison data"
+                  >
+                    Submit
+                  </Button>
+                </span>
               </Tooltip>
             </Grid>
           </Grid>
-          <Divider />
-          <Divider />
+          <Divider role="separator" aria-orientation="horizontal" />
+          {/* Removed duplicate divider for clarity */}
           {this.state.loading ? (
-            <Loader style={{ paddingLeft: "50%" }} />
+            <div role="status" aria-live="polite" aria-busy="true" style={{ paddingLeft: "50%" }}>
+              <Loader
+                type="ThreeDots"
+                color="#00BFFF"
+                height={80}
+                width={80}
+                aria-label="Loading data"
+              />
+            </div>
           ) : (
-            this.state.stockdetails.length !== 0 && (
+            this.state.stockdetails && Object.keys(this.state.stockdetails).length > 0 && (
               <Grid
                 container
                 spacing={1}
                 direction="row"
-                justify="flex-start"
+                justifyContent="flex-start"
                 alignItems="center"
               >
                 {Object.keys(this.state.stockdetails).map((company) => {
@@ -291,47 +333,46 @@ class Comparison extends React.Component {
                           margin: "15px",
                           justifyContent: "center"
                         }}
+                        role="region"
+                        aria-labelledby={`company-section-${company}`}
                       >
                         <NavLink
                           to={{
                             pathname: "companydetails/" + element["company"]
                           }}
+                          aria-label={`View details for ${element["company"]}`}
                         >
-                          <Typography variant="h6">
+                          <Typography variant="h6" id={`company-section-${company}`} tabIndex={-1}>
                             {element["company"]}
                           </Typography>
                         </NavLink>
                       </Paper>
                       <Typography variant="h6">
-                        In the last {period[element["totalNumberOfDays"]]}, for{" "}
-                        {element["percentOfPositiveDays"]} percent of trading
-                        days {","} positive close price growth rate was more
-                        than {element["rate"]} %
+                        In the last {period[element["totalNumberOfDays"]]}, for {element["percentOfPositiveDays"]} percent of trading days, positive close price growth rate was more than {element["rate"]} %
                       </Typography>
-                      <Divider />
-                      <Divider />
+                      <Divider role="separator" aria-orientation="horizontal" />
                       <Typography variant="h6">
-                        In the last {period[element["totalNumberOfDays"]]}, for{" "}
-                        {element["percentOfNegativeDays"]} percent of trading
-                        days {","} negative close price growth rate was less
-                        than {element["rate"]} %
+                        In the last {period[element["totalNumberOfDays"]]}, for {element["percentOfNegativeDays"]} percent of trading days, negative close price growth rate was less than {element["rate"]} %
                       </Typography>
                       <Dashboard company={element["company"]} />
-                      {Object.keys(element).map((key) => {
-                        if (key.toLowerCase() === "company") {
-                          return;
-                        }
-                        let res = key + " : " + element[key];
-                        return (
-                          <Chip
-                            key={key.toString()}
-                            color="primary"
-                            variant="outlined"
-                            label={res}
-                            style={{ margin: "5px" }}
-                          />
-                        );
-                      })}
+                      <div aria-label={`Stock details for ${element["company"]}`} role="list">
+                        {Object.keys(element).map((key) => {
+                          if (key.toLowerCase() === "company") {
+                            return null;
+                          }
+                          let res = key + " : " + element[key];
+                          return (
+                            <Chip
+                              key={key.toString()}
+                              color="primary"
+                              variant="outlined"
+                              label={res}
+                              style={{ margin: "5px" }}
+                              role="listitem"
+                            />
+                          );
+                        })}
+                      </div>
                     </Grid>
                   );
                 })}

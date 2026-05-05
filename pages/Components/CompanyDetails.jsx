@@ -13,7 +13,8 @@ import {
   AccordionDetails,
   AccordionSummary,
   Tooltip,
-  Button
+  Button,
+  TableHead
 } from "@material-ui/core";
 import React from "react";
 import axios from "axios";
@@ -30,7 +31,6 @@ const styles = (theme) => ({
     justifyContent: "center"
   },
   tooltip: {
-    // backgroundColor: "#15DB95",
     backgroundColor: "#f0f0f0",
     color: "#000000",
     maxWidth: "none"
@@ -39,9 +39,19 @@ const styles = (theme) => ({
     "&:hover": {
       backgroundColor: "#15DB95",
       color: "#0D19A3"
+    },
+    outline: "none",
+    '&:focus-visible': {
+      outline: '3px solid #0D19A3',
+      outlineOffset: '2px'
     }
   },
-  chip: { margin: "5px", backgroundColor: "#ffffff", color: "#5F00E7" }
+  chip: { margin: "5px", backgroundColor: "#ffffff", color: "#5F00E7" },
+  suggestCell: {
+    color: '#fff',
+    padding: theme.spacing(1),
+    textAlign: 'center'
+  }
 });
 
 class CompanyDetails extends React.Component {
@@ -77,7 +87,6 @@ class CompanyDetails extends React.Component {
   }
 
   componentDidMount = () => {
-    console.log("CompanyDetails");
     const { match } = this.props;
     const company = match.params.company;
     const prevcompany = JSON.parse(localStorage.getItem("selectedCompany"));
@@ -107,90 +116,82 @@ class CompanyDetails extends React.Component {
   };
 
   getCompanyDetails = async (company) => {
-    this.setState({ companydetailsloading: true }, () => {});
-    await axios
-      .get("/api/companydetails?company=" + company)
-      .then((s) => {
-        if (s.status === 200) {
-          let companyDetails = s.data;
-
-          this.setState(
-            { companyDetails: companyDetails, companydetailsloading: false },
-            () => {
-              localStorage.setItem(
-                "companyDetails",
-                JSON.stringify(this.state.companyDetails)
-              );
-            }
-          );
-        } else {
-          this.setState(
-            { companyDetails: [], companydetailsloading: false },
-            () => {}
-          );
-        }
-      })
-      .catch((e) => {
-        console.log(e);
+    this.setState({ companydetailsloading: true });
+    try {
+      const s = await axios.get("/api/companydetails?company=" + company);
+      if (s.status === 200) {
+        let companyDetails = s.data;
         this.setState(
-          { companyDetails: [], companydetailsloading: false },
-          () => {}
+          { companyDetails: companyDetails, companydetailsloading: false },
+          () => {
+            localStorage.setItem(
+              "companyDetails",
+              JSON.stringify(this.state.companyDetails)
+            );
+          }
         );
-      });
+      } else {
+        this.setState({ companyDetails: [], companydetailsloading: false });
+      }
+    } catch (e) {
+      console.log(e);
+      this.setState({ companyDetails: [], companydetailsloading: false });
+    }
   };
 
   getStockDetails = async (company) => {
-    this.setState({ stockdetailsloading: true }, () => {});
-    await axios
-      .get("/api/previousdaystockdetails?company=" + company)
-      .then((s) => {
-        if (s.status === 200) {
-          this.setState(
-            { stockdetails: s.data, stockdetailsloading: false },
-            () => {
-              localStorage.setItem(
-                "stockdetails",
-                JSON.stringify(this.state.stockdetails)
-              );
-            }
-          );
-        } else {
-          this.setState(
-            { stockdetails: [], stockdetailsloading: false },
-            () => {}
-          );
-        }
-      })
-      .catch((e) => {
-        console.log(e);
+    this.setState({ stockdetailsloading: true });
+    try {
+      const s = await axios.get("/api/previousdaystockdetails?company=" + company);
+      if (s.status === 200) {
         this.setState(
-          { stockdetails: [], stockdetailsloading: false },
-          () => {}
+          { stockdetails: s.data, stockdetailsloading: false },
+          () => {
+            localStorage.setItem(
+              "stockdetails",
+              JSON.stringify(this.state.stockdetails)
+            );
+          }
         );
-      });
+      } else {
+        this.setState({ stockdetails: [], stockdetailsloading: false });
+      }
+    } catch (e) {
+      console.log(e);
+      this.setState({ stockdetails: [], stockdetailsloading: false });
+    }
   };
 
   getSuggestion = async (company) => {
-    await axios
-      .get("/api/suggest?company=" + company)
-      .then((t) => {
-        if (t.status === 200) {
-          let suggest = t.data["suggest"];
-          if (suggest.length === 0) {
-            suggest = "hold";
-          }
-          this.setState({ suggest: suggest }, () => {
-            localStorage.setItem("suggest", JSON.stringify(this.state.suggest));
-          });
+    try {
+      const t = await axios.get("/api/suggest?company=" + company);
+      if (t.status === 200) {
+        let suggest = t.data["suggest"];
+        if (suggest.length === 0) {
+          suggest = "hold";
         }
-      })
-      .catch((e) => {
-        console.log(e);
-      });
+        this.setState({ suggest: suggest }, () => {
+          localStorage.setItem("suggest", JSON.stringify(this.state.suggest));
+        });
+      }
+    } catch (e) {
+      console.log(e);
+    }
   };
 
   render() {
     const { classes } = this.props;
+    const { companyDetails, companydetailsloading, stockdetailsloading, stockdetails, suggest, necessarykeys, otherkeys, selectedCompany } = this.state;
+
+    // Helper function to get background color and aria-pressed for suggestion
+    const getSuggestionStyle = (type) => {
+      const isSelected = suggest === type;
+      return {
+        backgroundColor: isSelected ? '#15DB95' : '#d32f2f',
+        color: isSelected ? '#0D19A3' : '#fff'
+      };
+    };
+
     return (
       <React.Fragment>
         <div
@@ -198,36 +199,47 @@ class CompanyDetails extends React.Component {
             padding: "25px"
           }}
         >
-          {this.state.selectedCompany !== "" && (
+          {selectedCompany !== "" && (
             <div>
-              <Paper elevation={3} className={classes.paper}>
-                <Typography variant="h4">
-                  {this.state.selectedCompany}
+              <Paper elevation={3} className={classes.paper} role="region" aria-label={`${selectedCompany} details` } tabIndex={-1}>
+                <Typography variant="h4" component="h1">
+                  {selectedCompany}
                 </Typography>
               </Paper>
               <Divider />
-              {this.state.companydetailsloading === true ? (
-                <Loader style={{ paddingLeft: "50%" }} />
+              {companydetailsloading ? (
+                <div role="status" aria-live="polite" aria-busy="true" style={{ paddingLeft: "50%" }}>
+                  <Loader
+                    type="ThreeDots"
+                    color="#0D19A3"
+                    height={80}
+                    width={80}
+                    aria-label="Loading company details"
+                  />
+                </div>
               ) : (
                 <Grid
                   container
                   spacing={3}
-                  justify="center"
+                  justifyContent="center"
                   alignItems="center"
                 >
-                  <Grid item>
-                    <TableContainer component={Paper}>
-                      <Table>
+                  <Grid item xs={12} md={4}>
+                    <TableContainer component={Paper} aria-label="Company details table">
+                      <Table size="small">
+                        <caption className="sr-only">Company details</caption>
                         <TableBody>
-                          {Object.keys(this.state.companyDetails).map((key) => {
-                            if (this.state.companyDetails[key] === null) {
-                              return <span key={key.toString()}></span>;
+                          {Object.keys(companyDetails).map((key) => {
+                            if (companyDetails[key] === null) {
+                              return null;
                             }
                             return (
-                              <TableRow className={classes.allitems}>
-                                <TableCell>{key}</TableCell>
+                              <TableRow key={key} className={classes.allitems} tabIndex={0}>
+                                <TableCell component="th" scope="row">
+                                  {key}
+                                </TableCell>
                                 <TableCell align="right">
-                                  {this.state.companyDetails[key]}
+                                  {companyDetails[key]}
                                 </TableCell>
                               </TableRow>
                             );
@@ -236,63 +248,64 @@ class CompanyDetails extends React.Component {
                       </Table>
                     </TableContainer>
                   </Grid>
-                  <Grid item>
-                    <TableContainer component={Paper}>
-                      <Table>
+
+                  <Grid item xs={12} md={3}>
+                    <TableContainer component={Paper} aria-label="Suggestion table">
+                      <Table size="small">
+                        <caption className="sr-only">Stock suggestion</caption>
+                        <TableHead>
+                          <TableRow>
+                            <TableCell colSpan={2}>
+                              <Typography variant="h6" component="h2">
+                                SUGGESTION
+                              </Typography>
+                            </TableCell>
+                          </TableRow>
+                        </TableHead>
                         <TableBody>
-                          <TableRow>
-                            <TableCell>
-                              <Typography variant="h4">SUGGESTION</Typography>
-                            </TableCell>
-                          </TableRow>
-                          <TableRow>
-                            <TableCell
-                              style={{
-                                background:
-                                  this.state.suggest == "sell" ? "green" : "red"
-                              }}
-                            >
-                              <Typography variant="h4">SELL</Typography>
-                            </TableCell>
-                          </TableRow>
-                          <TableRow>
-                            <TableCell
-                              style={{
-                                background:
-                                  this.state.suggest == "buy" ? "green" : "red"
-                              }}
-                            >
-                              <Typography variant="h4">BUY</Typography>
-                            </TableCell>
-                          </TableRow>
-                          <TableRow>
-                            <TableCell
-                              style={{
-                                background:
-                                  this.state.suggest == "hold" ? "green" : "red"
-                              }}
-                            >
-                              <Typography variant="h4">HOLD</Typography>
-                            </TableCell>
-                          </TableRow>
+                          {['sell', 'buy', 'hold'].map((type) => (
+                            <TableRow key={type} tabIndex={0}>
+                              <TableCell
+                                className={classes.suggestCell}
+                                style={getSuggestionStyle(type)}
+                                aria-pressed={suggest === type}
+                                scope="row"
+                              >
+                                <Typography variant="subtitle1" component="span">
+                                  {type.toUpperCase()}
+                                </Typography>
+                              </TableCell>
+                            </TableRow>
+                          ))}
                         </TableBody>
                       </Table>
                     </TableContainer>
                   </Grid>
-                  <Grid item>
-                    {this.state.stockdetailsloading == true ||
-                    this.state.stockdetails.length == 0 ? (
-                      <Loader style={{ paddingLeft: "50%" }} />
+
+                  <Grid item xs={12} md={5}>
+                    {stockdetailsloading || stockdetails.length === 0 ? (
+                      <div role="status" aria-live="polite" aria-busy="true" style={{ paddingLeft: "50%" }}>
+                        <Loader
+                          type="ThreeDots"
+                          color="#0D19A3"
+                          height={80}
+                          width={80}
+                          aria-label="Loading stock details"
+                        />
+                      </div>
                     ) : (
-                      <TableContainer component={Paper}>
-                        <Table>
+                      <TableContainer component={Paper} aria-label="Necessary stock details">
+                        <Table size="small">
+                          <caption className="sr-only">Necessary stock details</caption>
                           <TableBody>
-                            {this.state.necessarykeys.map((key) => {
+                            {necessarykeys.map((key) => {
                               return (
-                                <TableRow className={classes.allitems}>
-                                  <TableCell>{key}</TableCell>
+                                <TableRow key={key} className={classes.allitems} tabIndex={0}>
+                                  <TableCell component="th" scope="row">
+                                    {key}
+                                  </TableCell>
                                   <TableCell align="right">
-                                    {this.state.stockdetails[key]}
+                                    {stockdetails[key]}
                                   </TableCell>
                                 </TableRow>
                               );
@@ -301,26 +314,36 @@ class CompanyDetails extends React.Component {
                         </Table>
                       </TableContainer>
                     )}
+
                     <Tooltip
                       classes={{ tooltip: classes.tooltip }}
                       placement="bottom"
+                      interactive
+                      enterTouchDelay={0}
+                      leaveTouchDelay={3000}
                       title={
-                        <TableRow>
-                          {this.state.otherkeys.map((key) => {
-                            return (
-                              <TableRow>
-                                <TableCell>{key}</TableCell>
+                        <Table aria-label="More stock details">
+                          <caption className="sr-only">More stock details</caption>
+                          <TableBody>
+                            {otherkeys.map((key) => (
+                              <TableRow key={key} tabIndex={-1}>
+                                <TableCell component="th" scope="row">
+                                  {key}
+                                </TableCell>
                                 <TableCell align="right">
-                                  {this.state.stockdetails[key]}
+                                  {stockdetails[key]}
                                 </TableCell>
                               </TableRow>
-                            );
-                          })}
-                        </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
                       }
-                      interactive
                     >
-                      <Button variant="contained" color="primary">
+                      <Button
+                        variant="contained"
+                        color="primary"
+                        aria-describedby="more-details-tooltip"
+                      >
                         more details
                       </Button>
                     </Tooltip>
@@ -330,10 +353,9 @@ class CompanyDetails extends React.Component {
             </div>
           )}
 
-          {this.state.selectedCompany !== "" &&
-            this.state.stockdetails.length !== 0 && (
-              <Dashboard company={this.state.selectedCompany} key="dashboard" />
-            )}
+          {selectedCompany !== "" && stockdetails.length !== 0 && (
+            <Dashboard company={selectedCompany} key="dashboard" />
+          )}
         </div>
       </React.Fragment>
     );

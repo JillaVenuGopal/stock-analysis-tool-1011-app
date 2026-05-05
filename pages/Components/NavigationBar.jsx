@@ -15,6 +15,7 @@ import React from "react";
 import { NavLink, withRouter } from "react-router-dom";
 import axios from "axios";
 import AccountCircleIcon from "@material-ui/icons/AccountCircle";
+
 const styles = (theme) => ({
   root: {
     flexGrow: 1
@@ -24,16 +25,22 @@ const styles = (theme) => ({
     color: theme.palette.text.secondary
   },
   link: {
-    textDecoration: "initial"
+    textDecoration: "initial",
+    outlineOffset: 2,
+    '&:focus-visible': {
+      outline: `3px solid ${theme.palette.primary.main}`,
+      outlineOffset: 2
+    }
   },
   typography: {
     padding: 20
   },
   grid: {
-    "&:hover": {
-      backgroundColor: "#F4E4C1",
-      color: "#E4C580"
-    }
+    '&:hover, &:focus-visible': {
+      backgroundColor: '#F4E4C1',
+      color: '#000000'
+    },
+    outlineOffset: 2
   },
   largeIcon: {
     width: 60,
@@ -41,17 +48,16 @@ const styles = (theme) => ({
     fontSize: 25
   },
   tooltip: {
-    // backgroundColor: "#15DB95",
-    backgroundColor: "#f0f0f0",
-    color: "#000000",
-    maxWidth: "none"
+    backgroundColor: '#f0f0f0',
+    color: '#000000',
+    maxWidth: 'none'
   },
   primary: {
     fontSize: 14
   },
   outline: {
-    borderWidth: "2px",
-    borderColor: "#ff0000 !important"
+    borderWidth: '2px',
+    borderColor: '#ff0000 !important'
   }
 });
 
@@ -60,7 +66,6 @@ class NavigationBar extends React.Component {
     super(props);
     this.state = {
       selectedCompany: " "
-      // companyNames: JSON.parse(localStorage.getItem("companyNames")) || [],
     };
   }
 
@@ -77,199 +82,192 @@ class NavigationBar extends React.Component {
 
   componentDidMount = () => {
     console.log("NavigationBar");
-    // const companyNames = JSON.parse(localStorage.getItem("companyNames"));
-    // if (companyNames != null) {
-    //   return;
-    // }
-
-    // this.getCompanyNames();
   };
-
-  // getCompanyNames = () => {
-  //   axios
-  //     .get("/api/companynames")
-  //     .then((s) => {
-  //       if (s.status === 200) {
-  //         this.setState({ companyNames: s.data }, () => {
-  //           localStorage.setItem(
-  //             "companyNames",
-  //             JSON.stringify(this.state.companyNames)
-  //           );
-  //         });
-  //       } else {
-  //         this.setState({ companyNames: [] });
-  //       }
-  //     })
-  //     .catch((e) => console.log(e));
-  // };
 
   render() {
     const { classes, history, theme } = this.props;
     const logged = JSON.parse(localStorage.getItem("logged"));
     let details = JSON.parse(localStorage.getItem("details")) || [];
-    // const firstName = JSON.parse(localStorage.getItem("firstName"));
-    // const lastName = JSON.parse(localStorage.getItem("lastName"));
-    // const userName = firstName + " " + lastName;
-    // const email = JSON.parse(localStorage.getItem("email"));
-    // details.push(userName);
-    // details.push(email);
-    // console.log(details);
+
     return (
       <React.Fragment>
-        <Grid container className={classes.root} spacing={1}>
-          <Grid item xs={11}>
-            <Grid container justify="center">
-              <Grid item className={classes.grid}>
-                <NavLink
-                  to="/home"
-                  className={classes.link}
-                  activeStyle={{ color: "blue" }}
-                >
-                  <Typography className={classes.typography} variant="h4">
-                    Home
-                  </Typography>
-                </NavLink>
-              </Grid>
+        <nav aria-label="Primary navigation">
+          <Grid container className={classes.root} spacing={1}>
+            <Grid item xs={11}>
+              <Grid container justifyContent="center" component="ul" role="menubar" aria-label="Main menu" style={{ padding: 0, margin: 0, listStyle: 'none' }}>
+                <Grid item className={classes.grid} component="li" role="none">
+                  <NavLink
+                    to="/home"
+                    className={classes.link}
+                    activeStyle={{ color: "blue" }}
+                    role="menuitem"
+                    tabIndex={0}
+                  >
+                    <Typography className={classes.typography} variant="h4">
+                      Home
+                    </Typography>
+                  </NavLink>
+                </Grid>
 
-              <Grid item className={classes.grid}>
-                <NavLink
-                  to="/about"
-                  className={classes.link}
-                  activeStyle={{ color: "blue" }}
+                <Grid item className={classes.grid} component="li" role="none">
+                  <NavLink
+                    to="/about"
+                    className={classes.link}
+                    activeStyle={{ color: "blue" }}
+                    role="menuitem"
+                    tabIndex={0}
+                  >
+                    <Typography className={classes.typography} variant="h4">
+                      About
+                    </Typography>
+                  </NavLink>
+                </Grid>
+
+                <Tooltip
+                  classes={{ tooltip: classes.tooltip }}
+                  title={
+                    <Typography variant="h6" className={classes.primary}>
+                      to compare two or more companies
+                    </Typography>
+                  }
+                  interactive
+                  enterTouchDelay={0}
+                  leaveTouchDelay={3000}
+                  aria-label="Tooltip: to compare two or more companies"
                 >
-                  <Typography className={classes.typography} variant="h4">
-                    About
-                  </Typography>
-                </NavLink>
+                  <Grid item className={classes.grid} component="li" role="none">
+                    <NavLink
+                      to="/comparison"
+                      className={classes.link}
+                      activeStyle={{ color: "blue" }}
+                      role="menuitem"
+                      tabIndex={0}
+                      aria-describedby="tooltip-comparison"
+                    >
+                      <Typography className={classes.typography} variant="h4">
+                        Comparison
+                      </Typography>
+                    </NavLink>
+                  </Grid>
+                </Tooltip>
+
+                <Tooltip
+                  classes={{ tooltip: classes.tooltip }}
+                  title={
+                    <Typography variant="h6" className={classes.primary}>
+                      to know expected returns of each company
+                    </Typography>
+                  }
+                  interactive
+                  enterTouchDelay={0}
+                  leaveTouchDelay={3000}
+                  aria-label="Tooltip: to know expected returns of each company"
+                >
+                  <Grid item className={classes.grid} component="li" role="none">
+                    <NavLink
+                      to="/simulation"
+                      className={classes.link}
+                      activeStyle={{ color: "blue" }}
+                      role="menuitem"
+                      tabIndex={0}
+                      aria-describedby="tooltip-simulation"
+                    >
+                      <Typography className={classes.typography} variant="h4">
+                        Simulation
+                      </Typography>
+                    </NavLink>
+                  </Grid>
+                </Tooltip>
+
+                {logged == null || logged === false ? (
+                  <Grid item className={classes.grid} component="li" role="none">
+                    <NavLink
+                      to="/login"
+                      className={classes.link}
+                      activeStyle={{ color: "blue" }}
+                      role="menuitem"
+                      tabIndex={0}
+                    >
+                      <Typography className={classes.typography} variant="h4">
+                        Sign In
+                      </Typography>
+                    </NavLink>
+                  </Grid>
+                ) : null}
+
+                {logged == null || logged === false ? (
+                  <Grid item className={classes.grid} component="li" role="none">
+                    <NavLink
+                      to="/signup"
+                      className={classes.link}
+                      activeStyle={{ color: "blue" }}
+                      role="menuitem"
+                      tabIndex={0}
+                    >
+                      <Typography className={classes.typography} variant="h4">
+                        Sign Up
+                      </Typography>
+                    </NavLink>
+                  </Grid>
+                ) : null}
               </Grid>
-              <Tooltip
-                classes={{ tooltip: classes.tooltip }}
-                title={
-                  <Typography variant="h6" className={classes.primary}>
-                    to compare two or more companies
-                  </Typography>
-                }
-                interactive
-              >
-                <Grid item className={classes.grid}>
-                  <NavLink
-                    to="/comparison"
-                    className={classes.link}
-                    activeStyle={{ color: "blue" }}
-                  >
-                    <Typography className={classes.typography} variant="h4">
-                      Comparison
-                    </Typography>
-                  </NavLink>
-                </Grid>
-              </Tooltip>
-              <Tooltip
-                classes={{ tooltip: classes.tooltip }}
-                title={
-                  <Typography variant="h6" className={classes.primary}>
-                    to know expected returns of each company
-                  </Typography>
-                }
-                interactive
-              >
-                <Grid item className={classes.grid}>
-                  <NavLink
-                    to="/simulation"
-                    className={classes.link}
-                    activeStyle={{ color: "blue" }}
-                  >
-                    <Typography className={classes.typography} variant="h4">
-                      Simulation
-                    </Typography>
-                  </NavLink>
-                </Grid>
-              </Tooltip>
-              {logged == null || logged === false ? (
-                <Grid item className={classes.grid}>
-                  <NavLink
-                    to="/login"
-                    className={classes.link}
-                    activeStyle={{ color: "blue" }}
-                  >
-                    <Typography className={classes.typography} variant="h4">
-                      Sign In
-                    </Typography>
-                  </NavLink>
-                </Grid>
-              ) : (
-                <span />
-              )}
-              {logged == null || logged === false ? (
-                <Grid item className={classes.grid}>
-                  <NavLink
-                    to="/signup"
-                    className={classes.link}
-                    activeStyle={{ color: "blue" }}
-                  >
-                    <Typography className={classes.typography} variant="h4">
-                      Sign Up
-                    </Typography>
-                  </NavLink>
-                </Grid>
-              ) : (
-                <span />
-              )}
+            </Grid>
+
+            <Grid item xs={1}>
+              <Grid container justifyContent="flex-end">
+                {logged === true ? (
+                  <Grid item>
+                    <Tooltip
+                      classes={{ tooltip: classes.tooltip }}
+                      interactive
+                      title={
+                        <List aria-label="User details">
+                          {Object.keys(details).map((key) => {
+                            if (key === "_id" || key === "password") {
+                              return null;
+                            }
+                            const value = details[key];
+                            return (
+                              <ListItem key={key} role="listitem">
+                                <ListItemText
+                                  primary={value}
+                                  classes={{ primary: classes.primary }}
+                                ></ListItemText>
+                              </ListItem>
+                            );
+                          })}
+                          <ListItem>
+                            <Button
+                              variant="outlined"
+                              classes={{ outlined: classes.outline }}
+                              onClick={() => {
+                                window.localStorage.clear();
+                                history.push("/");
+                              }}
+                              aria-label="Log Out"
+                            >
+                              Log Out
+                            </Button>
+                          </ListItem>
+                        </List>
+                      }
+                      enterTouchDelay={0}
+                      leaveTouchDelay={3000}
+                      aria-label="User account details and logout"
+                    >
+                      <IconButton aria-label="User account menu">
+                        <AccountCircleIcon className={classes.largeIcon} />
+                      </IconButton>
+                    </Tooltip>
+                  </Grid>
+                ) : null}
+              </Grid>
             </Grid>
           </Grid>
-          <Grid item xs={1}>
-            <Grid container justify="flex-end">
-              {logged == true ? (
-                <Grid item>
-                  <Tooltip
-                    classes={{ tooltip: classes.tooltip }}
-                    interactive
-                    title={
-                      <List>
-                        {Object.keys(details).map((key) => {
-                          if (key === "_id" || key == "password") {
-                            return;
-                          }
-                          const value = details[key];
-                          return (
-                            <ListItem key={key}>
-                              <ListItemText
-                                primary={value}
-                                classes={{ primary: classes.primary }}
-                              ></ListItemText>
-                            </ListItem>
-                          );
-                        })}
-                        <ListItem>
-                          <Button
-                            variant="outlined"
-                            classes={{ outlined: classes.outline }}
-                            onClick={() => {
-                              window.localStorage.clear();
-                              // localStorage.setItem("logged", JSON.stringify(false));
-                              history.push("/");
-                            }}
-                          >
-                            Log Out
-                          </Button>
-                        </ListItem>
-                      </List>
-                    }
-                  >
-                    <IconButton>
-                      <AccountCircleIcon className={classes.largeIcon} />
-                    </IconButton>
-                  </Tooltip>
-                </Grid>
-              ) : (
-                <span />
-              )}
-            </Grid>
-          </Grid>
-        </Grid>
+        </nav>
       </React.Fragment>
     );
   }
 }
-export default withStyles(styles, { withTheme: true })(
-  withRouter(NavigationBar)
-);
+
+export default withStyles(styles, { withTheme: true })(withRouter(NavigationBar));

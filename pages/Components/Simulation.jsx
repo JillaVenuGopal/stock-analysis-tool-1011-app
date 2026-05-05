@@ -5,10 +5,10 @@ import {
   Select,
   MenuItem,
   Tooltip,
-  Typography
+  Typography,
+  CircularProgress
 } from "@material-ui/core";
 import axios from "axios";
-import Loader from "react-loader-spinner";
 import {
   DataGrid,
   GridToolbarContainer,
@@ -19,9 +19,8 @@ import { withStyles } from "@material-ui/core/styles";
 
 const styles = (theme) => ({
   tooltip: {
-    // backgroundColor: "#15DB95",
-    backgroundColor: "#f0f0f0",
-    color: "#000000",
+    backgroundColor: "#000000",
+    color: "#FFFFFF",
     maxWidth: "none"
   }
 });
@@ -64,20 +63,21 @@ class Simulation extends React.Component {
       .then((s) => {
         if (s.status === 200) {
           let response = s.data;
-          const rows = response;
+          const rows = response.map((row, index) => ({ id: row.id || index, ...row }));
           let cols = [];
           Object.keys(rows[0]).map((key) => {
-            cols.push({ field: key, headerName: key, width: 150 });
+            cols.push({ field: key, headerName: key.charAt(0).toUpperCase() + key.slice(1), width: 150 });
           });
 
           for (let i = 0; i < cols.length; i++) {
             const element = cols[i];
-            if (element["field"] == "company") {
+            if (element["field"] === "company") {
               element["width"] = 300;
               cols[i] = element;
             }
-            if (element["field"] == "predicted") {
+            if (element["field"] === "predicted") {
               cols.splice(i, 1);
+              i--;
             }
           }
           this.setState({ rows: rows, cols: cols, loading: false }, () => {
@@ -102,6 +102,10 @@ class Simulation extends React.Component {
     );
   };
 
+  handleTooltipClose = () => {
+    this.setState({ tooltipopen: false });
+  };
+
   render() {
     const today = new Date();
     let logged = JSON.parse(localStorage.getItem("logged"));
@@ -115,20 +119,27 @@ class Simulation extends React.Component {
         >
           <Tooltip
             open={this.state.tooltipopen}
+            onClose={this.handleTooltipClose}
             classes={{ tooltip: classes.tooltip }}
             title={
               <Typography variant="h6" className={classes.primary}>
-                sign in to access
+                Sign in to access
               </Typography>
             }
             interactive
+            enterTouchDelay={0}
+            aria-live="polite"
+            role="tooltip"
           >
             <FormControl style={{ minWidth: "150px" }} variant="outlined">
-              <InputLabel>days</InputLabel>
+              <InputLabel htmlFor="days-select">Days</InputLabel>
               <Select
                 style={{ width: "100%" }}
-                labelId="days"
-                id="days"
+                labelId="days-label"
+                id="days-select"
+                inputProps={{
+                  "aria-describedby": this.state.tooltipopen ? "days-tooltip" : undefined
+                }}
                 onChange={(e) => {
                   const val = e.target.value;
                   if (logged === true) {
@@ -141,6 +152,7 @@ class Simulation extends React.Component {
                   }
                 }}
                 value={this.state.days}
+                label="Days"
               >
                 {[30, 60, 90, 180, 360, 720].map((period) => {
                   return (
@@ -154,19 +166,20 @@ class Simulation extends React.Component {
           </Tooltip>
 
           {this.state.loading ? (
-            <Loader />
+            <div role="status" aria-live="polite" aria-busy="true" style={{ marginTop: 20 }}>
+              <CircularProgress aria-label="Loading data" />
+            </div>
           ) : (
-            this.state.rows != 0 && (
+            this.state.rows.length !== 0 && (
               <DataGrid
                 rows={this.state.rows}
                 columns={this.state.cols}
                 autoHeight
                 disableSelectionOnClick
-                // hideFooterPagination
-                // hideFooter
                 components={{
                   Toolbar: this.exportToCSV
                 }}
+                getRowId={(row) => row.id}
               />
             )
           )}

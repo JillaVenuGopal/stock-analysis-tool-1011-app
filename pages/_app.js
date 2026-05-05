@@ -2,9 +2,10 @@ import "../styles/globals.css";
 
 function MyApp({ Component, pageProps }) {
   return (
-    <div suppressHydrationWarning>
+    <main role="main" aria-live="polite">
       {typeof window === "undefined" ? null : <Component {...pageProps} />}
-    </div>
+    </main>
   );
 }
+
 export default MyApp;
