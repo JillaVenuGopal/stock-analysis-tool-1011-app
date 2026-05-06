@@ -28,6 +28,11 @@ const styles = (theme) => ({
     "&:hover": {
       backgroundColor: "red",
       color: "#ffffff"
+    },
+    // Ensure visible focus outline for accessibility
+    "&:focus-visible": {
+      outline: "3px solid #005fcc",
+      outlineOffset: "2px"
     }
   }
 });
@@ -81,9 +86,7 @@ class Dashboard extends React.Component {
             fontSize: "24px",
             fontWeight: "bold",
             fontFamily: undefined,
-            color: "blue",
-            display: "flex",
-            justifyContent: "center"
+            color: "blue"
           }
         },
         fill: {
@@ -327,115 +330,75 @@ class Dashboard extends React.Component {
     return (
       <React.Fragment>
         {this.state.loading ? (
-          <Loader style={{ paddingLeft: "50%" }} />
+          <Loader
+            style={{ paddingLeft: "50%" }}
+            role="status"
+            aria-live="polite"
+            aria-label="Loading content"
+          />
         ) : (
           this.state.error !== true && (
             <div>
               <Divider />
               <Divider />
               <Divider />
-              <ButtonGroup color="primary" className={classes.buttongroup}>
-                <Button
-                  key="7"
-                  value="7"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 7 ? "green" : "",
-                    color: this.state.selectedPeriod == 7 ? "white" : ""
-                  }}
-                  selected
-                >
-                  7D
-                </Button>
-                <Button
-                  key="30"
-                  value="30"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 30 ? "green" : "",
-                    color: this.state.selectedPeriod == 30 ? "white" : ""
-                  }}
-                >
-                  1M
-                </Button>
-                <Button
-                  key="90"
-                  value="90"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 90 ? "green" : "",
-                    color: this.state.selectedPeriod == 90 ? "white" : ""
-                  }}
-                >
-                  3M
-                </Button>
-                <Button
-                  key="180"
-                  value="180"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 180 ? "green" : "",
-                    color: this.state.selectedPeriod == 180 ? "white" : ""
-                  }}
-                >
-                  6M
-                </Button>
-                <Button
-                  key="360"
-                  value="360"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 360 ? "green" : "",
-                    color: this.state.selectedPeriod == 360 ? "white" : ""
-                  }}
-                >
-                  1Y
-                </Button>
-                <Button
-                  key="1800"
-                  value="1800"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == 1800 ? "green" : "",
-                    color: this.state.selectedPeriod == 1800 ? "white" : ""
-                  }}
-                >
-                  5Y
-                </Button>
-                <Button
-                  key="all"
-                  value="all"
-                  className={classes.button}
-                  onClick={this.selectedPeriod}
-                  style={{
-                    backgroundColor:
-                      this.state.selectedPeriod == "all" ? "green" : "",
-                    color: this.state.selectedPeriod == "all" ? "white" : ""
-                  }}
-                >
-                  All
-                </Button>
+              <ButtonGroup
+                color="primary"
+                className={classes.buttongroup}
+                aria-label="Select time period for stock chart"
+                role="group"
+              >
+                {[
+                  { label: "7D", value: "7" },
+                  { label: "1M", value: "30" },
+                  { label: "3M", value: "90" },
+                  { label: "6M", value: "180" },
+                  { label: "1Y", value: "360" },
+                  { label: "5Y", value: "1800" },
+                  { label: "All", value: "all" }
+                ].map(({ label, value }) => {
+                  const isSelected = this.state.selectedPeriod.toString() === value.toString();
+                  return (
+                    <Button
+                      key={value}
+                      value={value}
+                      className={classes.button}
+                      onClick={this.selectedPeriod}
+                      aria-pressed={isSelected}
+                      aria-label={`${label} period`}
+                      style={{
+                        backgroundColor: isSelected ? "#007a33" : "",
+                        color: isSelected ? "#ffffff" : "#000000"
+                      }}
+                    >
+                      {label}
+                    </Button>
+                  );
+                })}
               </ButtonGroup>
-              <div className={classes.divchart}>
+
+              <section
+                aria-label="Stock price movement chart"
+                role="region"
+                className={classes.divchart}
+              >
+                <h2 style={{
+                  fontSize: "24px",
+                  fontWeight: "bold",
+                  color: "blue",
+                  textAlign: "center",
+                  marginBottom: "1rem"
+                }}>
+                  Stock Price Movement
+                </h2>
                 <Chart
                   options={this.state.options}
                   series={this.state.series}
                   key="chart"
                   className={classes.chart}
+                  aria-hidden="false"
                 />
-              </div>
+              </section>
             </div>
           )
         )}

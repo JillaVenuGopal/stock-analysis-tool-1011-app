@@ -1,22 +1,29 @@
-import { Typography } from "@material-ui/core";
-import React from "react";
+import { Typography } from '@material-ui/core';
+import React from 'react';
 
 class PageNotFound extends React.Component {
-  componentDidMount = () => {
-    console.log("PageNotFound");
-  };
+  componentDidMount() {
+    document.title = 'Page Not Found - Instagram';
+    if (this.headingRef) {
+      this.headingRef.focus();
+    }
+    console.log('PageNotFound');
+  }
 
   render() {
     return (
-      <React.Fragment>
-        <div
-          style={{
-            padding: "25px",
+      <main style={{ padding: '25px' }}>
+        <Typography
+          variant="h4"
+          tabIndex={-1}
+          ref={(el) => {
+            this.headingRef = el;
           }}
+          aria-label="Page Not Found"
         >
-          <Typography variant="h4">PageNotFound</Typography>
-        </div>
-      </React.Fragment>
+          Page Not Found
+        </Typography>
+      </main>
     );
   }
 }

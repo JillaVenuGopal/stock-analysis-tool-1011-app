@@ -9,6 +9,7 @@ import {
   TableBody,
   TableContainer,
   TableRow,
+  TableHead,
   Accordion,
   AccordionDetails,
   AccordionSummary,
@@ -30,7 +31,6 @@ const styles = (theme) => ({
     justifyContent: "center"
   },
   tooltip: {
-    // backgroundColor: "#15DB95",
     backgroundColor: "#f0f0f0",
     color: "#000000",
     maxWidth: "none"
@@ -191,6 +191,29 @@ class CompanyDetails extends React.Component {
 
   render() {
     const { classes } = this.props;
+    const { suggest, companyDetails, stockdetails, necessarykeys, otherkeys } = this.state;
+
+    // Helper function for suggestion cell background and aria-pressed
+    const getSuggestionCellProps = (type) => {
+      const isActive = suggest === type;
+      return {
+        style: {
+          backgroundColor: isActive ? '#15DB95' : '#f44336', // green or red
+          color: isActive ? '#0D19A3' : '#ffffff',
+          fontWeight: isActive ? 'bold' : 'normal'
+        },
+        'aria-pressed': isActive,
+        role: 'button',
+        tabIndex: 0,
+        onKeyDown: (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            // No action but keyboard focusable for accessibility
+          }
+        }
+      };
+    };
+
     return (
       <React.Fragment>
         <div
@@ -200,34 +223,49 @@ class CompanyDetails extends React.Component {
         >
           {this.state.selectedCompany !== "" && (
             <div>
-              <Paper elevation={3} className={classes.paper}>
-                <Typography variant="h4">
+              <Paper elevation={3} className={classes.paper} role="region" aria-label={`Details for ${this.state.selectedCompany}`}>
+                <Typography variant="h4" component="h1">
                   {this.state.selectedCompany}
                 </Typography>
               </Paper>
               <Divider />
               {this.state.companydetailsloading === true ? (
-                <Loader style={{ paddingLeft: "50%" }} />
+                <Loader
+                  style={{ paddingLeft: "50%" }}
+                  type="ThreeDots"
+                  color="#15DB95"
+                  height={80}
+                  width={80}
+                  aria-label="Loading company details"
+                />
               ) : (
                 <Grid
                   container
                   spacing={3}
-                  justify="center"
+                  justifyContent="center"
                   alignItems="center"
                 >
                   <Grid item>
-                    <TableContainer component={Paper}>
+                    <TableContainer component={Paper} aria-label="Company details table">
                       <Table>
+                        <TableHead>
+                          <TableRow>
+                            <TableCell scope="col">Key</TableCell>
+                            <TableCell scope="col" align="right">Value</TableCell>
+                          </TableRow>
+                        </TableHead>
                         <TableBody>
-                          {Object.keys(this.state.companyDetails).map((key) => {
-                            if (this.state.companyDetails[key] === null) {
-                              return <span key={key.toString()}></span>;
+                          {Object.keys(companyDetails).map((key) => {
+                            if (companyDetails[key] === null) {
+                              return null;
                             }
                             return (
-                              <TableRow className={classes.allitems}>
-                                <TableCell>{key}</TableCell>
+                              <TableRow className={classes.allitems} key={key} tabIndex={-1}>
+                                <TableCell component="th" scope="row">
+                                  {key}
+                                </TableCell>
                                 <TableCell align="right">
-                                  {this.state.companyDetails[key]}
+                                  {companyDetails[key]}
                                 </TableCell>
                               </TableRow>
                             );
@@ -237,62 +275,62 @@ class CompanyDetails extends React.Component {
                     </TableContainer>
                   </Grid>
                   <Grid item>
-                    <TableContainer component={Paper}>
+                    <TableContainer component={Paper} aria-label="Suggestion table">
                       <Table>
+                        <TableHead>
+                          <TableRow>
+                            <TableCell scope="col">
+                              <Typography variant="h4" component="h2">
+                                SUGGESTION
+                              </Typography>
+                            </TableCell>
+                          </TableRow>
+                        </TableHead>
                         <TableBody>
-                          <TableRow>
-                            <TableCell>
-                              <Typography variant="h4">SUGGESTION</Typography>
-                            </TableCell>
-                          </TableRow>
-                          <TableRow>
-                            <TableCell
-                              style={{
-                                background:
-                                  this.state.suggest == "sell" ? "green" : "red"
-                              }}
-                            >
-                              <Typography variant="h4">SELL</Typography>
-                            </TableCell>
-                          </TableRow>
-                          <TableRow>
-                            <TableCell
-                              style={{
-                                background:
-                                  this.state.suggest == "buy" ? "green" : "red"
-                              }}
-                            >
-                              <Typography variant="h4">BUY</Typography>
-                            </TableCell>
-                          </TableRow>
-                          <TableRow>
-                            <TableCell
-                              style={{
-                                background:
-                                  this.state.suggest == "hold" ? "green" : "red"
-                              }}
-                            >
-                              <Typography variant="h4">HOLD</Typography>
-                            </TableCell>
-                          </TableRow>
+                          {['sell', 'buy', 'hold'].map((type) => (
+                            <TableRow key={type} tabIndex={-1}>
+                              <TableCell
+                                {...getSuggestionCellProps(type)}
+                                aria-label={`${type.toUpperCase()} suggestion${suggest === type ? ', selected' : ''}`}
+                              >
+                                <Typography variant="h4" component="span">
+                                  {type.toUpperCase()}
+                                </Typography>
+                              </TableCell>
+                            </TableRow>
+                          ))}
                         </TableBody>
                       </Table>
                     </TableContainer>
                   </Grid>
                   <Grid item>
-                    {this.state.stockdetailsloading == true ||
-                    this.state.stockdetails.length == 0 ? (
-                      <Loader style={{ paddingLeft: "50%" }} />
+                    {this.state.stockdetailsloading === true || stockdetails.length === 0 ? (
+                      <Loader
+                        style={{ paddingLeft: "50%" }}
+                        type="ThreeDots"
+                        color="#15DB95"
+                        height={80}
+                        width={80}
+                        aria-label="Loading stock details"
+                      />
                     ) : (
-                      <TableContainer component={Paper}>
+                      <TableContainer component={Paper} aria-label="Necessary stock details">
                         <Table>
+                          <TableHead>
+                            <TableRow>
+                              <TableCell scope="col">Key</TableCell>
+                              <TableCell scope="col" align="right">Value</TableCell>
+                            </TableRow>
+                          </TableHead>
                           <TableBody>
-                            {this.state.necessarykeys.map((key) => {
+                            {necessarykeys.map((key) => {
                               return (
-                                <TableRow className={classes.allitems}>
-                                  <TableCell>{key}</TableCell>
+                                <TableRow className={classes.allitems} key={key} tabIndex={-1}>
+                                  <TableCell component="th" scope="row">
+                                    {key}
+                                  </TableCell>
                                   <TableCell align="right">
-                                    {this.state.stockdetails[key]}
+                                    {stockdetails[key]}
                                   </TableCell>
                                 </TableRow>
                               );
@@ -305,23 +343,32 @@ class CompanyDetails extends React.Component {
                       classes={{ tooltip: classes.tooltip }}
                       placement="bottom"
                       title={
-                        <TableRow>
-                          {this.state.otherkeys.map((key) => {
-                            return (
-                              <TableRow>
-                                <TableCell>{key}</TableCell>
+                        <Table aria-label="More stock details">
+                          <TableBody>
+                            {otherkeys.map((key) => (
+                              <TableRow key={key} tabIndex={-1}>
+                                <TableCell component="th" scope="row">
+                                  {key}
+                                </TableCell>
                                 <TableCell align="right">
-                                  {this.state.stockdetails[key]}
+                                  {stockdetails[key]}
                                 </TableCell>
                               </TableRow>
-                            );
-                          })}
-                        </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
                       }
                       interactive
+                      enterTouchDelay={0}
+                      leaveTouchDelay={3000}
+                      aria-describedby="more-details-tooltip"
                     >
-                      <Button variant="contained" color="primary">
-                        more details
+                      <Button
+                        variant="contained"
+                        color="primary"
+                        aria-describedby="more-details-tooltip"
+                      >
+                        More details
                       </Button>
                     </Tooltip>
                   </Grid>
@@ -331,7 +378,7 @@ class CompanyDetails extends React.Component {
           )}
 
           {this.state.selectedCompany !== "" &&
-            this.state.stockdetails.length !== 0 && (
+            stockdetails.length !== 0 && (
               <Dashboard company={this.state.selectedCompany} key="dashboard" />
             )}
         </div>

@@ -70,7 +70,7 @@ class Sectors extends React.Component {
             fontSize: "24px",
             fontWeight: "bold",
             fontFamily: undefined,
-            color: "blue",
+            color: "#003366", // Changed to high contrast dark blue
             display: "flex",
             justifyContent: "center"
           }
@@ -194,6 +194,7 @@ class Sectors extends React.Component {
       });
     }
   };
+
   render() {
     const { classes } = this.props;
     return (
@@ -202,12 +203,16 @@ class Sectors extends React.Component {
           style={{
             padding: "25px"
           }}
+          role="main"
+          aria-label="Sectors overview and selection"
         >
-          <div className={classes.divchart}></div>
+          <div className={classes.divchart} aria-live="polite" aria-atomic="true">
+            {/* Empty div for layout, aria-live added for dynamic updates if needed */}
+          </div>
           <Grid
             container
             direction="column"
-            justify="center"
+            justifyContent="center"
             alignItems="center"
           >
             <Grid item>
@@ -219,7 +224,7 @@ class Sectors extends React.Component {
                   onChange={(e, val) => {
                     this.selectedSector(e, val);
                   }}
-                  id="search for sector"
+                  id="sector-autocomplete"
                   freeSolo
                   options={Object.keys(this.state.sectors).map(
                     (sector) => sector
@@ -228,22 +233,28 @@ class Sectors extends React.Component {
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="search for sector"
+                      label="Search for sector"
                       margin="normal"
                       variant="outlined"
+                      id="sector-autocomplete-input"
+                      inputProps={{
+                        ...params.inputProps,
+                        'aria-label': 'Search for sector'
+                      }}
                     />
                   )}
+                  aria-labelledby="sector-autocomplete-label"
                 />
               )}
             </Grid>
             <Grid item>
               {this.state.selectedSectorCompanies.length !== 0 && (
                 <Autocomplete
-                  style={{ width: 400, align: "center" }}
+                  style={{ width: 400 }}
                   onChange={(e, val) => {
                     this.selectedCompany(val);
                   }}
-                  id="search for companies"
+                  id="company-autocomplete"
                   freeSolo
                   options={this.state.selectedSectorCompanies.map(
                     (company) => company
@@ -252,21 +263,38 @@ class Sectors extends React.Component {
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="search for company"
+                      label="Search for company"
                       margin="normal"
                       variant="outlined"
+                      id="company-autocomplete-input"
+                      inputProps={{
+                        ...params.inputProps,
+                        'aria-label': 'Search for company'
+                      }}
                     />
                   )}
+                  aria-labelledby="company-autocomplete-label"
                 />
               )}
             </Grid>
             <Grid item style={{ width: "75%" }}>
-              <Chart
-                options={this.state.options}
-                series={this.state.series}
-                key="chart"
-                type="bar"
-              />
+              <section
+                aria-label="Sectors overview chart showing number of companies per sector"
+                tabIndex={0}
+                role="region"
+                className={classes.chart}
+              >
+                <Chart
+                  options={this.state.options}
+                  series={this.state.series}
+                  key="chart"
+                  type="bar"
+                  aria-describedby="chart-description"
+                />
+                <p id="chart-description" className="sr-only">
+                  Bar chart representing the number of companies in each sector. Use keyboard to zoom and pan.
+                </p>
+              </section>
             </Grid>
           </Grid>
         </div>

@@ -47,7 +47,9 @@ const styles = (theme) => ({
     transition: theme.transitions.create(["margin", "width"], {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen
-    })
+    }),
+    backgroundColor: "#007A4D", // Changed to meet contrast
+    color: "#FFFFFF" // Changed to meet contrast
   },
   appBarShift: {
     width: `calc(100% - ${drawerWidth}px)`,
@@ -68,7 +70,9 @@ const styles = (theme) => ({
     flexShrink: 0
   },
   drawerPaper: {
-    width: drawerWidth
+    width: drawerWidth,
+    backgroundColor: "#007A4D", // Changed to meet contrast
+    color: "#FFFFFF" // Changed to meet contrast
   },
   avatar: {
     width: theme.spacing(10),
@@ -141,15 +145,17 @@ class Home extends React.Component {
           className={clsx(classes.appBar, {
             [classes.appBarShift]: open
           })}
-          style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}
+          // Removed inline styles for color, moved to styles
         >
           <Toolbar>
             <IconButton
               color="inherit"
-              aria-label="open drawer"
+              aria-label="Open navigation drawer"
               onClick={this.handleDrawerOpen}
               edge="start"
               className={clsx(classes.menuButton, open && classes.hide)}
+              aria-expanded={open}
+              aria-controls="navigation-drawer"
             >
               <MenuIcon />
             </IconButton>
@@ -165,13 +171,18 @@ class Home extends React.Component {
             classes={{
               paper: classes.drawerPaper
             }}
+            role="navigation"
+            aria-label="Primary navigation drawer"
+            id="navigation-drawer"
           >
-            <div
-              className={classes.drawerHeader}
-              style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}
-            >
-              <Typography variant="h4">Stock Vestor</Typography>
-              <IconButton onClick={this.handleDrawerClose}>
+            <div className={classes.drawerHeader}>
+              <Typography variant="h2" component="h1" tabIndex={-1}>
+                Stock Vestor
+              </Typography>
+              <IconButton
+                onClick={this.handleDrawerClose}
+                aria-label="Close navigation drawer"
+              >
                 {theme.direction === "ltr" ? (
                   <ChevronLeftIcon />
                 ) : (
@@ -186,6 +197,8 @@ class Home extends React.Component {
             className={clsx(classes.content, {
               [classes.contentShift]: open
             })}
+            role="main"
+            tabIndex={-1}
           >
             <Switch>
               <Route exact path="/" component={Main} />

@@ -11,13 +11,27 @@ const styles = (theme) => ({
     padding: "15px",
     justifyContent: "center",
     backgroundColor: "inherit",
-    "&:hover": {
-      backgroundColor: "#15DB95",
-      color: "#0D19A3",
+    color: theme.palette.text.primary,
+    transition: "background-color 0.3s, color 0.3s",
+    "&:hover, &:focus-visible": {
+      backgroundColor: "#0D19A3", // Dark blue background for better contrast
+      color: "#FFFFFF", // White text for contrast
+      outline: "2px solid #15DB95", // Visible focus outline
+      outlineOffset: "2px",
     },
   },
   navlink: {
     textDecoration: "none",
+    display: "block",
+    marginBottom: theme.spacing(1),
+  },
+  container: {
+    padding: theme.spacing(3),
+  },
+  loaderWrapper: {
+    display: "flex",
+    justifyContent: "center",
+    paddingTop: theme.spacing(4),
   },
 });
 
@@ -33,7 +47,6 @@ class Revenue extends React.Component {
   }
 
   componentDidMount = () => {
-    console.log("Revenue");
     const num = JSON.parse(localStorage.getItem("num"));
     const topCompaniesRevenue = JSON.parse(
       localStorage.getItem("topCompaniesRevenue")
@@ -47,19 +60,19 @@ class Revenue extends React.Component {
     if (
       topCompaniesRevenue != null &&
       topCompaniesRevenue.length !== 0 &&
-      prevdate == curdate
+      prevdate === curdate
     ) {
       return;
     }
 
-    this.setState({ loading: true }, () => {});
+    this.setState({ loading: true });
     axios
       .get("/api/previousdaystockdetails")
       .then((s) => {
         if (s.status === 200) {
           let companyStockDetails = s.data;
           companyStockDetails.sort((a, b) => {
-            return a["Revenue"] - b["Revenue"];
+            return b["Revenue"] - a["Revenue"]; // Descending order for top revenue
           });
           companyStockDetails = companyStockDetails.slice(0, this.state.num);
           let topCompaniesRevenue = [];
@@ -77,52 +90,63 @@ class Revenue extends React.Component {
             }
           );
         } else {
-          this.setState({ topCompaniesRevenue: [], loading: false }, () => {});
+          this.setState({ topCompaniesRevenue: [], loading: false });
         }
       })
       .catch((e) => {
-        console.log(e);
-        this.setState({ topCompaniesRevenue: [], loading: false }, () => {});
+        console.error(e);
+        this.setState({ topCompaniesRevenue: [], loading: false });
       });
   };
 
   render() {
     const { classes } = this.props;
     return (
-      <React.Fragment>
-        <div
-          style={{
-            padding: "25px",
-          }}
-        >
-          {this.state.loading ? (
-            <Loader style={{ paddingLeft: "50%" }} />
-          ) : (
-            <div>
-              <Paper elevation={0} className={classes.paper}>
-                <Typography variant="h4">
-                  Top {this.state.num} Companies Revenue wise
-                </Typography>
-              </Paper>
+      <main className={classes.container} aria-label="Top Companies Revenue List">
+        {this.state.loading ? (
+          <div className={classes.loaderWrapper} role="alert" aria-live="assertive" aria-busy="true" aria-label="Loading top companies revenue">
+            <Loader
+              type="ThreeDots"
+              color="#0D19A3"
+              height={80}
+              width={80}
+              aria-hidden="true"
+            />
+          </div>
+        ) : (
+          <section>
+            <Typography component="h2" variant="h4" tabIndex="-1">
+              Top {this.state.num} Companies Revenue wise
+            </Typography>
+            <ul aria-label="List of top companies by revenue">
               {this.state.topCompaniesRevenue.map((company) => {
                 return (
-                  <NavLink
-                    className={classes.navlink}
-                    key={company.toString()}
-                    to={{
-                      pathname: "/companydetails/" + company,
-                    }}
-                  >
-                    <Paper elevation={0} className={classes.paper}>
-                      <Typography variant="h6">{company}</Typography>
-                    </Paper>
-                  </NavLink>
+                  <li key={company.toString()}>
+                    <NavLink
+                      className={classes.navlink}
+                      to={{
+                        pathname: "/companydetails/" + company,
+                      }}
+                      aria-label={`View details for ${company}`}
+                    >
+                      <Paper
+                        elevation={0}
+                        className={classes.paper}
+                        component="div"
+                        tabIndex={-1}
+                      >
+                        <Typography component="h3" variant="h6">
+                          {company}
+                        </Typography>
+                      </Paper>
+                    </NavLink>
+                  </li>
                 );
               })}
-            </div>
-          )}
-        </div>
-      </React.Fragment>
+            </ul>
+          </section>
+        )}
+      </main>
     );
   }
 }

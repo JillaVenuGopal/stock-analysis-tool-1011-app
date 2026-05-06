@@ -9,10 +9,11 @@ const styles = (theme) => ({
     height: 50,
   },
   color: {
-    color: "#ffffff",
-    backgroundColor: "#FF8C00",
+    color: "#000000",
+    backgroundColor: "#15DB95",
   },
 });
+
 class About extends React.Component {
   componentDidMount = () => {
     console.log("About");
@@ -29,37 +30,39 @@ class About extends React.Component {
           }}
         >
           <Typography
-            variant="h4"
+            variant="h2"
             style={{
               color: "#0D19A3",
             }}
             align="center"
+            component="h1"
           >
             About Us
           </Typography>
-          <Typography variant="h6" align="left">
-            <span style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}>
+          <Typography variant="body1" align="left" component="p" style={{ marginTop: 16 }}>
+            <span style={{ backgroundColor: "#15DB95", color: "#000000", padding: '0 4px' }}>
               Stock Vestor
             </span>{" "}
             is a tool for investors to optimize their returns of the given
             company in midterm investments. This tool considers each stock,
             understands the trend of the stock for short and longer periods,
             evaluates volatility and risk of the stock, assesses the effect of
-            market sentiment and corporate actions on the stock and advise
+            market sentiment and corporate actions on the stock and advises
             investors on entry and exit of that stock.
           </Typography>
-          <Typography variant="h6" align="left" style={{ marginTop: "20px" }}>
+          <Typography variant="body1" align="left" component="p" style={{ marginTop: 20 }}>
             We are a team of analytics experts who utilize their skills in both
-            technology find trends and manage data.
+            technology to find trends and manage data.
           </Typography>
           <Typography
-            variant="h4"
+            variant="h3"
             style={{
               marginTop: "20px",
               marginBottom: "20px",
               color: "#0D19A3",
             }}
             align="center"
+            component="h2"
           >
             Team
           </Typography>
@@ -67,84 +70,55 @@ class About extends React.Component {
             container
             direction="column"
             spacing={3}
-            justify="center"
+            justifyContent="center"
             alignItems="center"
           >
-            <Grid container item spacing={3}>
-              <Grid item>
-                <Avatar
-                  className={clsx(classes.large, classes.color)}
-                  alt="Arun Kumar Parayatham"
-                  src="/images/arun.png"
-                >
-                  <Typography variant="h2" component="h2">
-                    A
-                  </Typography>
-                </Avatar>
-              </Grid>
-              <Grid item>
-                <Link href="https://github.com/aparayatham">
-                  <Avatar className={clsx(classes.large)}>
-                    <GitHubIcon color="disabled" fontSize="large" />
+            {[
+              {
+                name: "Arun Kumar Parayatham",
+                img: "/images/arun.png",
+                github: "https://github.com/aparayatham",
+                initial: "A",
+              },
+              {
+                name: "Venu Gopal Jilla",
+                img: "/images/venu.png",
+                github: "https://github.com/VenuGopalJilla",
+                initial: "V",
+              },
+              {
+                name: "Venkata Sai Krishna Nama",
+                img: "/images/sai.png",
+                github: "https://www.github.com/saikr789",
+                initial: "V",
+              },
+            ].map(({ name, img, github, initial }) => (
+              <Grid container item spacing={3} key={name} alignItems="center">
+                <Grid item>
+                  <Avatar
+                    className={clsx(classes.large, classes.color)}
+                    alt={name}
+                    src={img}
+                  >
+                    <Typography variant="h6" component="span" aria-hidden="true">
+                      {initial}
+                    </Typography>
                   </Avatar>
-                </Link>
-              </Grid>
-              <Grid item>
-                <Typography variant="h4" component="h4">
-                  Arun Kumar Parayatham
-                </Typography>
-              </Grid>
-            </Grid>
-            <Grid container item spacing={3}>
-              <Grid item>
-                <Avatar
-                  className={clsx(classes.large, classes.color)}
-                  alt="Venu Gopal Jilla"
-                  src="/images/venu.png"
-                >
-                  <Typography variant="h2" component="h2">
-                    V
+                </Grid>
+                <Grid item>
+                  <Link href={github} aria-label={`GitHub profile of ${name}`} target="_blank" rel="noopener noreferrer">
+                    <Avatar className={clsx(classes.large)}>
+                      <GitHubIcon color="action" fontSize="large" aria-hidden="true" />
+                    </Avatar>
+                  </Link>
+                </Grid>
+                <Grid item>
+                  <Typography variant="h5" component="h3">
+                    {name}
                   </Typography>
-                </Avatar>
+                </Grid>
               </Grid>
-              <Grid item>
-                <Link href="https://github.com/VenuGopalJilla">
-                  <Avatar className={clsx(classes.large)}>
-                    <GitHubIcon color="disabled" fontSize="large" />
-                  </Avatar>
-                </Link>
-              </Grid>
-              <Grid item>
-                <Typography variant="h4" component="h4">
-                  Venu Gopal Jilla
-                </Typography>
-              </Grid>
-            </Grid>
-            <Grid container item spacing={3}>
-              <Grid item>
-                <Avatar
-                  className={clsx(classes.large, classes.color)}
-                  alt="Venkata Sai Krishna Nama"
-                  src="/images/sai.png"
-                >
-                  <Typography variant="h2" component="h2">
-                    V
-                  </Typography>
-                </Avatar>
-              </Grid>
-              <Grid item>
-                <Link href="https://www.github.com/saikr789">
-                  <Avatar className={clsx(classes.large)}>
-                    <GitHubIcon color="disabled" fontSize="large" />
-                  </Avatar>
-                </Link>
-              </Grid>
-              <Grid item>
-                <Typography variant="h4" component="h4">
-                  Venkata Sai Krishna Nama
-                </Typography>
-              </Grid>
-            </Grid>
+            ))}
           </Grid>
         </div>
       </React.Fragment>

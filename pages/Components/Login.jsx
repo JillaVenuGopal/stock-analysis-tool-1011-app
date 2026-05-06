@@ -23,6 +23,14 @@ const styles = (theme) => ({
   submit: {
     margin: theme.spacing(3, 0, 2),
   },
+  signupLink: {
+    color: theme.palette.primary.main,
+    textDecoration: 'underline',
+    '&:focus-visible': {
+      outline: '2px solid ' + theme.palette.primary.dark,
+      outlineOffset: '2px'
+    }
+  }
 });
 
 class Login extends React.Component {
@@ -41,51 +49,41 @@ class Login extends React.Component {
     window.localStorage.clear();
   };
 
-  verifyAndLogin = () => {
-    this.setState({ loginstatus: "" }, () => {});
+  verifyAndLogin = (event) => {
+    event.preventDefault();
+    this.setState({ loginstatus: "" });
     const { history } = this.props;
     const { email, password } = this.state;
     const prevemail = JSON.parse(localStorage.getItem("email"));
     const prevpassword = JSON.parse(localStorage.getItem("password"));
-    if (prevemail == email && prevpassword == password) {
+    if (prevemail === email && prevpassword === password) {
       localStorage.setItem("logged", JSON.stringify(true));
       return;
     }
-    const isValidEmail = validator.isEmpty(this.state["email"]);
-    const isValidPassword = validator.isEmpty(this.state["password"]);
-    const emailError = isValidEmail == false ? "" : "email cannot be empty";
-    const passwordError =
-      isValidPassword == false ? "" : "password cannot be empty";
+    const isValidEmail = !validator.isEmpty(email);
+    const isValidPassword = !validator.isEmpty(password);
+    const emailError = isValidEmail ? "" : "Email cannot be empty";
+    const passwordError = isValidPassword ? "" : "Password cannot be empty";
 
-    this.setState(
-      {
-        emailError,
-        passwordError,
-      },
-      () => {}
-    );
+    this.setState({
+      emailError,
+      passwordError,
+    });
 
-    const isvalid = isValidEmail == false && isValidPassword == false;
-
-    if (isvalid == false) {
+    if (!isValidEmail || !isValidPassword) {
       return;
     }
+
     axios
-      .get("/api/signin?" + "email=" + email + "&" + "password=" + password)
+      .get("/api/signin?" + "email=" + encodeURIComponent(email) + "&" + "password=" + encodeURIComponent(password))
       .then((s) => {
-        if (s["data"]["status"].indexOf("success") !== -1) {
-          const details = s["data"]["details"];
+        if (s.data.status.indexOf("success") !== -1) {
+          const details = s.data.details;
           localStorage.setItem("details", JSON.stringify(details));
-          // localStorage.setItem(
-          //   "firstName",
-          //   JSON.stringify(details["firstName"])
-          // );
-          // localStorage.setItem("lastName", JSON.stringify(details["lastName"]));
-          // localStorage.setItem("email", JSON.stringify(details["email"]));
           localStorage.setItem("logged", JSON.stringify(true));
           history.push("/");
         } else {
-          this.setState({ loginstatus: s["data"]["status"] }, () => {});
+          this.setState({ loginstatus: s.data.status });
           localStorage.setItem("logged", JSON.stringify(false));
         }
       })
@@ -95,18 +93,35 @@ class Login extends React.Component {
   };
 
   render() {
-    const logged = JSON.parse(localStorage.getItem("logged"));
     const { classes } = this.props;
+    const {
+      email,
+      password,
+      emailError,
+      passwordError,
+      loginstatus
+    } = this.state;
+
     return (
-      <React.Fragment>
-        <div
-          style={{
-            padding: "25px",
-            textAlign: "center",
-            margin: "10px",
-          }}
+      <main aria-label="Login form" className={classes.paper}>
+        <form
+          className={classes.form}
+          noValidate
+          onSubmit={this.verifyAndLogin}
+          aria-describedby="loginStatus"
         >
-          <Typography variant="h4">{this.state.loginstatus}</Typography>
+          <Typography
+            id="loginStatus"
+            variant="h4"
+            role="alert"
+            aria-live="assertive"
+            aria-atomic="true"
+            tabIndex={-1}
+            style={{ minHeight: '1.5em', marginBottom: '1rem' }}
+          >
+            {loginstatus}
+          </Typography>
+
           <TextField
             variant="outlined"
             margin="normal"
@@ -117,13 +132,14 @@ class Login extends React.Component {
             name="email"
             autoComplete="email"
             autoFocus
-            value={this.state.email}
-            onChange={(e) => {
-              this.setState({ email: e.target.value });
-            }}
-            error={this.state.emailError.length !== 0 ? true : false}
-            helperText={this.state.emailError}
+            value={email}
+            onChange={(e) => this.setState({ email: e.target.value })}
+            error={emailError.length !== 0}
+            helperText={emailError}
+            aria-describedby={emailError ? "email-error" : undefined}
+            aria-invalid={emailError ? "true" : "false"}
           />
+
           <TextField
             variant="outlined"
             margin="normal"
@@ -134,32 +150,37 @@ class Login extends React.Component {
             type="password"
             id="password"
             autoComplete="current-password"
-            value={this.state.password}
-            onChange={(e) => {
-              this.setState({ password: e.target.value });
-            }}
-            error={this.state.passwordError.length !== 0 ? true : false}
-            helperText={this.state.passwordError}
+            value={password}
+            onChange={(e) => this.setState({ password: e.target.value })}
+            error={passwordError.length !== 0}
+            helperText={passwordError}
+            aria-describedby={passwordError ? "password-error" : undefined}
+            aria-invalid={passwordError ? "true" : "false"}
           />
+
           <Button
             type="submit"
             fullWidth
             variant="contained"
             color="primary"
             className={classes.submit}
-            onClick={this.verifyAndLogin}
           >
             Sign In
           </Button>
-          <Grid container>
+
+          <Grid container justifyContent="flex-end">
             <Grid item>
-              <NavLink to="/signup" variant="body2" style={{ color: "blue" }}>
+              <NavLink
+                to="/signup"
+                className={classes.signupLink}
+                aria-label="Sign up for a new account"
+              >
                 {"Don't have an account? Sign Up"}
               </NavLink>
             </Grid>
           </Grid>
-        </div>
-      </React.Fragment>
+        </form>
+      </main>
     );
   }
 }
