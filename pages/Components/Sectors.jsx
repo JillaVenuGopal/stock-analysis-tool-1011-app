@@ -70,7 +70,7 @@ class Sectors extends React.Component {
             fontSize: "24px",
             fontWeight: "bold",
             fontFamily: undefined,
-            color: "blue",
+            color: "#003366", // Changed to high contrast dark blue
             display: "flex",
             justifyContent: "center"
           }
@@ -125,6 +125,9 @@ class Sectors extends React.Component {
         }
       }
     };
+
+    // Create refs for live region
+    this.liveRegionRef = React.createRef();
   }
 
   componentDidMount = () => {
@@ -171,7 +174,9 @@ class Sectors extends React.Component {
     if (val === null) {
       this.setState(
         { selectedSector: "", selectedSectorCompanies: [] },
-        () => {}
+        () => {
+          this.announceLiveRegion('Sector selection cleared.');
+        }
       );
     } else {
       this.setState(
@@ -179,7 +184,9 @@ class Sectors extends React.Component {
           selectedSector: val,
           selectedSectorCompanies: this.state.sectors[val]
         },
-        () => {}
+        () => {
+          this.announceLiveRegion(`Sector selected: ${val}. Companies list updated.`);
+        }
       );
     }
   };
@@ -188,16 +195,30 @@ class Sectors extends React.Component {
     const { history } = this.props;
     if (val === null) {
       history.push("/");
+      this.announceLiveRegion('Company selection cleared. Navigated to home.');
     } else {
       this.setState({ selectedCompany: val }, () => {
         history.push("companydetails/" + val);
+        this.announceLiveRegion(`Company selected: ${val}. Navigated to company details.`);
       });
     }
   };
+
+  announceLiveRegion = (message) => {
+    if (this.liveRegionRef.current) {
+      this.liveRegionRef.current.textContent = '';
+      setTimeout(() => {
+        if (this.liveRegionRef.current) {
+          this.liveRegionRef.current.textContent = message;
+        }
+      }, 100); // Delay to ensure screen reader picks up change
+    }
+  };
+
   render() {
     const { classes } = this.props;
     return (
-      <React.Fragment>
+      <main aria-label="Sectors overview application">
         <div
           style={{
             padding: "25px"
@@ -207,7 +228,7 @@ class Sectors extends React.Component {
           <Grid
             container
             direction="column"
-            justify="center"
+            justifyContent="center"
             alignItems="center"
           >
             <Grid item>
@@ -219,7 +240,7 @@ class Sectors extends React.Component {
                   onChange={(e, val) => {
                     this.selectedSector(e, val);
                   }}
-                  id="search for sector"
+                  id="sector-autocomplete"
                   freeSolo
                   options={Object.keys(this.state.sectors).map(
                     (sector) => sector
@@ -228,22 +249,38 @@ class Sectors extends React.Component {
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="search for sector"
+                      label="Search for sector"
                       margin="normal"
                       variant="outlined"
+                      id="sector-autocomplete-input"
+                      inputProps={{
+                        ...params.inputProps,
+                        'aria-describedby': 'sector-autocomplete-helper'
+                      }}
+                      aria-labelledby="sector-autocomplete-label"
                     />
                   )}
+                  aria-labelledby="sector-autocomplete-label"
+                  role="combobox"
+                  autoHighlight
+                  clearOnEscape
                 />
               )}
+              <label id="sector-autocomplete-label" htmlFor="sector-autocomplete-input" className="sr-only">
+                Search for sector
+              </label>
+              <div id="sector-autocomplete-helper" className="sr-only">
+                Type to search and select a sector
+              </div>
             </Grid>
             <Grid item>
               {this.state.selectedSectorCompanies.length !== 0 && (
                 <Autocomplete
-                  style={{ width: 400, align: "center" }}
+                  style={{ width: 400 }}
                   onChange={(e, val) => {
                     this.selectedCompany(val);
                   }}
-                  id="search for companies"
+                  id="company-autocomplete"
                   freeSolo
                   options={this.state.selectedSectorCompanies.map(
                     (company) => company
@@ -252,25 +289,54 @@ class Sectors extends React.Component {
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="search for company"
+                      label="Search for company"
                       margin="normal"
                       variant="outlined"
+                      id="company-autocomplete-input"
+                      inputProps={{
+                        ...params.inputProps,
+                        'aria-describedby': 'company-autocomplete-helper'
+                      }}
+                      aria-labelledby="company-autocomplete-label"
                     />
                   )}
+                  aria-labelledby="company-autocomplete-label"
+                  role="combobox"
+                  autoHighlight
+                  clearOnEscape
                 />
               )}
+              <label id="company-autocomplete-label" htmlFor="company-autocomplete-input" className="sr-only">
+                Search for company
+              </label>
+              <div id="company-autocomplete-helper" className="sr-only">
+                Type to search and select a company
+              </div>
             </Grid>
             <Grid item style={{ width: "75%" }}>
-              <Chart
-                options={this.state.options}
-                series={this.state.series}
-                key="chart"
-                type="bar"
-              />
+              <section aria-label="Sectors overview chart">
+                <Chart
+                  options={this.state.options}
+                  series={this.state.series}
+                  key="chart"
+                  type="bar"
+                  aria-describedby="chart-description"
+                  tabIndex={0}
+                />
+                <p id="chart-description" className="sr-only">
+                  Bar chart showing number of companies per sector. Use keyboard to zoom and pan.
+                </p>
+              </section>
             </Grid>
           </Grid>
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            className="sr-only"
+            ref={this.liveRegionRef}
+          ></div>
         </div>
-      </React.Fragment>
+      </main>
     );
   }
 }

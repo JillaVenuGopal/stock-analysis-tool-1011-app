@@ -58,7 +58,12 @@ const styles = (theme) => ({
     })
   },
   menuButton: {
-    marginRight: theme.spacing(2)
+    marginRight: theme.spacing(2),
+    // Ensure visible focus outline
+    '&:focus-visible': {
+      outline: '3px solid #0D19A3',
+      outlineOffset: '2px'
+    }
   },
   hide: {
     display: "none"
@@ -106,6 +111,8 @@ class Home extends React.Component {
     this.state = {
       open: false
     };
+    this.drawerCloseButtonRef = React.createRef();
+    this.menuButtonRef = React.createRef();
   }
 
   componentDidMount = () => {
@@ -118,16 +125,27 @@ class Home extends React.Component {
   };
 
   handleDrawerOpen = () => {
-    this.setState({ open: true });
+    this.setState({ open: true }, () => {
+      // Move focus to drawer close button after open
+      if (this.drawerCloseButtonRef.current) {
+        this.drawerCloseButtonRef.current.focus();
+      }
+    });
   };
 
   handleDrawerClose = () => {
-    this.setState({ open: false });
+    this.setState({ open: false }, () => {
+      // Return focus to menu button after close
+      if (this.menuButtonRef.current) {
+        this.menuButtonRef.current.focus();
+      }
+    });
   };
 
   modifyOpen = (e) => {
     this.setState({ open: false });
   };
+
   render() {
     const { classes, theme } = this.props;
     const open = this.state.open;
@@ -141,17 +159,21 @@ class Home extends React.Component {
           className={clsx(classes.appBar, {
             [classes.appBarShift]: open
           })}
-          style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}
+          style={{ backgroundColor: "#007A4D", color: "#FFFFFF" }}
+          role="banner"
         >
           <Toolbar>
             <IconButton
               color="inherit"
-              aria-label="open drawer"
+              aria-label="Open navigation drawer"
               onClick={this.handleDrawerOpen}
               edge="start"
               className={clsx(classes.menuButton, open && classes.hide)}
+              ref={this.menuButtonRef}
+              aria-haspopup="true"
+              aria-expanded={open}
             >
-              <MenuIcon />
+              <MenuIcon aria-hidden="true" />
             </IconButton>
             <NavigationBar />
           </Toolbar>
@@ -165,27 +187,37 @@ class Home extends React.Component {
             classes={{
               paper: classes.drawerPaper
             }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation drawer"
           >
             <div
               className={classes.drawerHeader}
-              style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}
+              style={{ backgroundColor: "#007A4D", color: "#FFFFFF" }}
             >
-              <Typography variant="h4">Stock Vestor</Typography>
-              <IconButton onClick={this.handleDrawerClose}>
+              <Typography variant="h2" component="h2" tabIndex={-1} id="drawer-title">
+                Stock Vestor
+              </Typography>
+              <IconButton
+                onClick={this.handleDrawerClose}
+                aria-label="Close navigation drawer"
+                ref={this.drawerCloseButtonRef}
+              >
                 {theme.direction === "ltr" ? (
-                  <ChevronLeftIcon />
+                  <ChevronLeftIcon aria-hidden="true" />
                 ) : (
-                  <ChevronRightIcon />
+                  <ChevronRightIcon aria-hidden="true" />
                 )}
               </IconButton>
             </div>
             <Divider />
-            <SideBar />
+            <SideBar aria-labelledby="drawer-title" />
           </Drawer>
           <main
             className={clsx(classes.content, {
               [classes.contentShift]: open
             })}
+            tabIndex={-1}
           >
             <Switch>
               <Route exact path="/" component={Main} />

@@ -19,9 +19,8 @@ import { withStyles } from "@material-ui/core/styles";
 
 const styles = (theme) => ({
   tooltip: {
-    // backgroundColor: "#15DB95",
-    backgroundColor: "#f0f0f0",
-    color: "#000000",
+    backgroundColor: "#000000",
+    color: "#FFFFFF",
     maxWidth: "none"
   }
 });
@@ -36,6 +35,7 @@ class Simulation extends React.Component {
       days: JSON.parse(localStorage.getItem("days")) || "",
       rows: JSON.parse(localStorage.getItem("rows")) || []
     };
+    this.tooltipTimeout = null;
   }
 
   componentDidMount = () => {
@@ -97,9 +97,13 @@ class Simulation extends React.Component {
   exportToCSV = () => {
     return (
       <GridToolbarContainer>
-        <GridToolbarExport />
+        <GridToolbarExport aria-label="Export data to CSV" />
       </GridToolbarContainer>
     );
+  };
+
+  handleTooltipClose = () => {
+    this.setState({ tooltipopen: false });
   };
 
   render() {
@@ -115,20 +119,29 @@ class Simulation extends React.Component {
         >
           <Tooltip
             open={this.state.tooltipopen}
+            onClose={this.handleTooltipClose}
             classes={{ tooltip: classes.tooltip }}
             title={
               <Typography variant="h6" className={classes.primary}>
-                sign in to access
+                Sign in to access
               </Typography>
             }
             interactive
+            enterTouchDelay={0}
+            leaveTouchDelay={3000}
+            aria-live="polite"
+            aria-atomic="true"
           >
             <FormControl style={{ minWidth: "150px" }} variant="outlined">
-              <InputLabel>days</InputLabel>
+              <InputLabel htmlFor="days-select">Days</InputLabel>
               <Select
                 style={{ width: "100%" }}
-                labelId="days"
-                id="days"
+                labelId="days-label"
+                id="days-select"
+                inputProps={{
+                  id: "days-select",
+                  'aria-labelledby': 'days-label'
+                }}
                 onChange={(e) => {
                   const val = e.target.value;
                   if (logged === true) {
@@ -138,13 +151,21 @@ class Simulation extends React.Component {
                       days: val,
                       tooltipopen: true
                     });
+                    if (this.tooltipTimeout) {
+                      clearTimeout(this.tooltipTimeout);
+                    }
+                    this.tooltipTimeout = setTimeout(() => {
+                      this.setState({ tooltipopen: false });
+                    }, 3000);
                   }
                 }}
                 value={this.state.days}
+                label="Days"
+                aria-describedby={this.state.tooltipopen ? 'days-tooltip' : undefined}
               >
                 {[30, 60, 90, 180, 360, 720].map((period) => {
                   return (
-                    <MenuItem key={period.toString()} value={period}>
+                    <MenuItem key={period.toString()} value={period} id={`days-option-${period}`}>
                       {period}
                     </MenuItem>
                   );
@@ -154,19 +175,25 @@ class Simulation extends React.Component {
           </Tooltip>
 
           {this.state.loading ? (
-            <Loader />
+            <Loader
+              type="ThreeDots"
+              color="#00BFFF"
+              height={80}
+              width={80}
+              aria-label="Loading"
+              role="status"
+            />
           ) : (
-            this.state.rows != 0 && (
+            this.state.rows.length !== 0 && (
               <DataGrid
-                rows={this.state.rows}
+                rows={this.state.rows.map((row, index) => ({ ...row, id: row.id || index }))}
                 columns={this.state.cols}
                 autoHeight
                 disableSelectionOnClick
-                // hideFooterPagination
-                // hideFooter
                 components={{
                   Toolbar: this.exportToCSV
                 }}
+                aria-label="Simulation data grid"
               />
             )
           )}

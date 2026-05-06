@@ -12,12 +12,22 @@ const styles = (theme) => ({
     justifyContent: "center",
     backgroundColor: "inherit",
     "&:hover": {
-      backgroundColor: "#15DB95",
-      color: "#0D19A3",
+      backgroundColor: "#0D19A3", // Changed for better contrast
+      color: "#FFFFFF", // Changed for better contrast
+    },
+    "&:focus-visible": {
+      outline: `3px solid ${theme.palette.primary.main}`,
+      outlineOffset: "2px",
     },
   },
   navlink: {
     textDecoration: "none",
+    display: "block",
+  },
+  loaderWrapper: {
+    display: "flex",
+    justifyContent: "center",
+    paddingTop: "25px",
   },
 });
 
@@ -89,40 +99,53 @@ class Revenue extends React.Component {
   render() {
     const { classes } = this.props;
     return (
-      <React.Fragment>
-        <div
-          style={{
-            padding: "25px",
-          }}
-        >
+      <main>
+        <section aria-labelledby="top-companies-revenue-title" style={{ padding: "25px" }}>
           {this.state.loading ? (
-            <Loader style={{ paddingLeft: "50%" }} />
+            <div className={classes.loaderWrapper} role="status" aria-live="polite" aria-busy="true">
+              <Loader
+                type="ThreeDots"
+                color="#0D19A3"
+                height={80}
+                width={80}
+                aria-label="Loading top companies revenue data"
+              />
+            </div>
           ) : (
-            <div>
-              <Paper elevation={0} className={classes.paper}>
-                <Typography variant="h4">
+            <>
+              <Paper elevation={0} className={classes.paper} tabIndex={-1} role="heading" aria-level={2} id="top-companies-revenue-title">
+                <Typography component="h2" variant="h4">
                   Top {this.state.num} Companies Revenue wise
                 </Typography>
               </Paper>
-              {this.state.topCompaniesRevenue.map((company) => {
-                return (
-                  <NavLink
-                    className={classes.navlink}
-                    key={company.toString()}
-                    to={{
-                      pathname: "/companydetails/" + company,
-                    }}
-                  >
-                    <Paper elevation={0} className={classes.paper}>
-                      <Typography variant="h6">{company}</Typography>
-                    </Paper>
-                  </NavLink>
-                );
-              })}
-            </div>
+              <nav aria-label="List of top companies by revenue">
+                <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                  {this.state.topCompaniesRevenue.map((company) => {
+                    return (
+                      <li key={company.toString()}>
+                        <NavLink
+                          className={classes.navlink}
+                          to={{
+                            pathname: "/companydetails/" + company,
+                          }}
+                          aria-label={`View details for ${company}`}
+                          tabIndex={0}
+                        >
+                          <Paper elevation={0} className={classes.paper} tabIndex={-1}>
+                            <Typography component="h3" variant="h6">
+                              {company}
+                            </Typography>
+                          </Paper>
+                        </NavLink>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            </>
           )}
-        </div>
-      </React.Fragment>
+        </section>
+      </main>
     );
   }
 }

@@ -1,71 +1,78 @@
-const { MongoClient } = require("mongodb");
-const bcrypt = require("bcrypt");
-// Replace the following with your Atlas connection string
-const uri =
-  "mongodb+srv://saikr789:3DdY2U1ycupXHUnW@cluster0.pzkng.mongodb.net/stock-analysis-tool-1011?retryWrites=true&w=majority";
+import { MongoClient } from "mongodb";
+import bcrypt from "bcrypt";
+import Joi from "joi";
+
+// Use environment variables for sensitive data
+const uri = process.env.MONGODB_URI;
 const client = new MongoClient(uri, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 });
 
-// The database to use
-const dbName = "stock-analysis-tool-1011";
+const dbName = process.env.DB_NAME || "stock-analysis-tool-1011";
 
-async function run(email, password, firstName, lastName) {
+// Input validation schema using Joi
+const userSchema = Joi.object({
+  email: Joi.string().email().required(),
+  password: Joi.string().min(8).required(),
+  firstName: Joi.string().max(50).required(),
+  lastName: Joi.string().max(50).required(),
+});
+
+async function run({ email, password, firstName, lastName }) {
   try {
     await client.connect();
-    console.log("Connected correctly to server");
     const db = client.db(dbName);
-    // Use the collection "userdetails"
     const col = db.collection("userdetails");
-    let passwordHash = "";
-    await bcrypt.hash(password, 10).then(async (hash) => {
-      passwordHash = hash;
-    });
-    // Construct a document
-    let personDocument = {
-      firstName: firstName,
-      lastName: lastName,
-      email: email,
+
+    // Hash password securely
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    const personDocument = {
+      firstName,
+      lastName,
+      email,
       password: passwordHash,
     };
-    console.log(personDocument);
-    // Find if already present document
-    const present = await col.findOne({ email: email });
+
+    const present = await col.findOne({ email });
     let status = "";
-    if (present == null) {
-      // Insert a single document, wait for promise so we can read it back
-      const p = await col.insertOne(personDocument);
+    if (!present) {
+      await col.insertOne(personDocument);
       status = "account created successfully";
     } else {
       status = "account already exists";
     }
-    // await client.close();
+
     return status;
   } catch (err) {
-    console.log(err.stack);
-    // await client.close();
-
+    // Log generic error message without stack trace
+    console.error("Account creation error", err.message);
     return "account creation error";
+  } finally {
+    await client.close();
   }
 }
 
-export default async (req, res, next) => {
+export default async (req, res) => {
   try {
-    const email = req.query["email"];
-    const password = req.query["password"];
-    const firstName = req.query["firstName"];
-    const lastName = req.query["lastName"];
-    run(email, password, firstName, lastName)
-      .then((status) => {
-        res.send({ status: status });
-      })
-      .catch((e) => {
-        console.log(e);
-        res.send({ status: "account creation error" });
-      });
+    // Use POST method and parse body instead of query parameters
+    if (req.method !== "POST") {
+      return res.status(405).send({ status: "Method Not Allowed" });
+    }
+
+    const { email, password, firstName, lastName } = req.body;
+
+    // Validate inputs
+    const { error, value } = userSchema.validate({ email, password, firstName, lastName });
+    if (error) {
+      return res.status(400).send({ status: "Invalid input", details: error.details });
+    }
+
+    const status = await run(value);
+    res.send({ status });
   } catch (error) {
-    console.log(error);
-    res.status(404).send({ status: "account creation error" });
+    console.error("Unexpected error", error.message);
+    res.status(500).send({ status: "account creation error" });
   }
 };
