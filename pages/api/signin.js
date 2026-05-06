@@ -1,61 +1,96 @@
-const { MongoClient } = require("mongodb");
-const bcrypt = require("bcrypt");
-// Replace the following with your Atlas connection string
-const uri =
-  "mongodb+srv://saikr789:3DdY2U1ycupXHUnW@cluster0.pzkng.mongodb.net/stock-analysis-tool-1011?retryWrites=true&w=majority";
+import { MongoClient } from 'mongodb';
+import bcrypt from 'bcrypt';
+import dotenv from 'dotenv';
+dotenv.config();
+
+// Use environment variables for sensitive data
+const uri = process.env.MONGODB_URI;
 const client = new MongoClient(uri, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 });
 
-// The database to use
-const dbName = "stock-analysis-tool-1011";
+const dbName = process.env.DB_NAME || 'stock-analysis-tool-1011';
+
+/**
+ * Validate and sanitize email and password inputs.
+ * @param {string} email
+ * @param {string} password
+ * @returns {boolean}
+ */
+function validateInputs(email, password) {
+  const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  if (!email || !emailRegex.test(email)) return false;
+  if (!password || password.length < 8) return false; // Minimum password length
+  return true;
+}
 
 async function run(email, password) {
   try {
     await client.connect();
-    console.log("Connected correctly to server");
     const db = client.db(dbName);
-    const col = db.collection("userdetails");
-    let present = await col.findOne({ email: email });
-    let status = "";
+    const col = db.collection('userdetails');
 
-    if (present == null) {
-      status = "account doesnt exists";
-      present = {};
-    } else {
-      const passwordHash = present.password;
-      const success = await bcrypt.compare(password, passwordHash);
-      if (success) {
-        status = "login success";
-      } else {
-        status = "invalid credentials";
-        present = {};
-      }
+    // Sanitize inputs
+    if (!validateInputs(email, password)) {
+      return ['invalid input', {}];
     }
-    // await client.close();
-    return [status, present];
+
+    const present = await col.findOne({ email: email });
+
+    if (!present) {
+      return ['account does not exist', {}];
+    }
+
+    const passwordHash = present.password;
+    const success = await bcrypt.compare(password, passwordHash);
+
+    if (success) {
+      // Remove sensitive info before returning
+      const { password, ...userDetails } = present;
+      return ['login success', userDetails];
+    } else {
+      return ['invalid credentials', {}];
+    }
   } catch (err) {
-    // await client.close();
-    console.log(err.stack);
-    return ["error", {}];
+    console.error(err.stack);
+    return ['error', {}];
+  } finally {
+    await client.close();
   }
 }
 
-export default async (req, res, next) => {
+export default async (req, res) => {
   try {
-    const email = req.query["email"];
-    const password = req.query["password"];
-    run(email, password)
-      .then((status) => {
-        res.send({ status: status[0], details: status[1] });
-      })
-      .catch((e) => {
-        console.log(e);
-        res.send({ status: "error" });
-      });
+    // Use POST method and get data from body for sensitive info
+    if (req.method !== 'POST') {
+      res.status(405).send({ status: 'method not allowed' });
+      return;
+    }
+
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      res.status(400).send({ status: 'missing credentials' });
+      return;
+    }
+
+    const [status, details] = await run(email, password);
+
+    switch (status) {
+      case 'login success':
+        res.status(200).send({ status, details });
+        break;
+      case 'account does not exist':
+      case 'invalid credentials':
+      case 'invalid input':
+        res.status(401).send({ status });
+        break;
+      default:
+        res.status(500).send({ status: 'error' });
+    }
   } catch (error) {
-    console.log(error);
-    res.status(404).send({ created: "error" });
+    console.error(error);
+    res.status(500).send({ status: 'error' });
   }
 };

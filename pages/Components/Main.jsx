@@ -12,10 +12,11 @@ import axios from "axios";
 import { withRouter } from "react-router-dom";
 
 import TrendingUpIcon from "@material-ui/icons/TrendingUp";
+
 const styles = (theme) => ({
   tooltip: {
     backgroundColor: "inherit",
-    color: "#ff0000",
+    color: "#b71c1c", // darker red for better contrast
     maxWidth: "none"
   },
   large: {
@@ -24,19 +25,20 @@ const styles = (theme) => ({
   },
   notchedOutline: {
     borderWidth: "2px",
-    borderColor: "#ff0000 !important"
+    borderColor: "#b71c1c !important" // darker red for contrast
   }
 });
+
 class Main extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
-      companyNames: JSON.parse(localStorage.getItem("companyNames")) || []
+      companyNames: JSON.parse(localStorage.getItem("companyNames")) || [],
+      selectedCompany: null
     };
   }
 
   componentDidMount = () => {
-    console.log("Main");
     const companyNames = JSON.parse(localStorage.getItem("companyNames"));
     if (companyNames != null) {
       return;
@@ -77,83 +79,91 @@ class Main extends React.Component {
     const logged = JSON.parse(localStorage.getItem("logged"));
     const { classes } = this.props;
     return (
-      <React.Fragment>
-        {/* <img
-          src="/images/stockbg.png"
-          style={{
-            zIndex: -1,
-            position: "absolute",
-            width: "100%",
-            backgroundSize: "contain",
-          }}
-        /> */}
-        <div
-          style={{
-            backgroundImage: `url(${"/images/stockbg.png"})`,
-            height: "600px",
-            width: "100%",
-            marginTop: 20
-          }}
+      <main
+        role="main"
+        aria-label="Stock Vestor main content"
+        style={{
+          backgroundImage: `url(${"/images/stockbg.png"})`,
+          height: "600px",
+          width: "100%",
+          marginTop: 20
+        }}
+      >
+        <Grid
+          container
+          direction="column"
+          justifyContent="center"
+          alignItems="center"
         >
-          <Grid
-            container
-            direction="column"
-            justify="center"
-            alignItems="center"
-          >
-            <Grid item container justify="center" alignItems="center">
-              <Grid item>
-                <Typography
-                  variant="h4"
-                  style={{
-                    fontFamily: "cursive",
-                    fontSize: 50
-                  }}
-                >
-                  Stock Vestor
-                </Typography>
-              </Grid>
-              <Grid item>
-                <TrendingUpIcon style={{ fontSize: 80 }} />
-              </Grid>
-            </Grid>
+          <Grid item container justifyContent="center" alignItems="center">
             <Grid item>
-              <Typography variant="h4">
-                Stock analysis tool for investors in India.
+              <Typography
+                variant="h4"
+                component="h1"
+                style={{
+                  fontFamily: "cursive",
+                  fontSize: 50
+                }}
+              >
+                Stock Vestor
               </Typography>
             </Grid>
             <Grid item>
-              {/* <Tooltip
-                title={
-                  logged == null || logged == false ? (
-                    <Typography variant="h5">sign in to access</Typography>
-                  ) : (
-                    <span />
-                  )
-                }
-                classes={{ tooltip: classes.tooltip }}
-              > */}
+              <TrendingUpIcon
+                style={{ fontSize: 80 }}
+                role="img"
+                aria-label="Trending up icon"
+              />
+            </Grid>
+          </Grid>
+          <Grid item>
+            <Typography variant="h5" component="p">
+              Stock analysis tool for investors in India.
+            </Typography>
+          </Grid>
+          <Grid item>
+            <Tooltip
+              title={
+                logged === null || logged === false ? (
+                  <Typography variant="body1" id="sign-in-tooltip">
+                    Sign in to access
+                  </Typography>
+                ) : (
+                  ""
+                )
+              }
+              classes={{ tooltip: classes.tooltip }}
+              enterTouchDelay={0}
+              aria-describedby={logged === null || logged === false ? "sign-in-tooltip" : undefined}
+            >
               <Autocomplete
-                // disabled={logged != true}
+                disabled={logged !== true}
                 style={{
                   width: 400
                 }}
-                id="search for companies"
+                id="company-search"
                 freeSolo
                 onChange={(e, val) => {
                   this.selectedCompany(e, val);
                 }}
-                options={this.state.companyNames.map(
-                  (companyname) => companyname
-                )}
+                options={this.state.companyNames.map((companyname) => companyname)}
+                getOptionLabel={(option) => option || ""}
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label="search for companies"
+                    label="Search for companies"
                     margin="normal"
                     variant="outlined"
                     InputLabelProps={{
-                      style: { color: "#ff0000" }
+                      style: { color: "#b71c1c" },
+                      htmlFor: "company-search"
+                    }}
+                    inputProps={{
+                      ...params.inputProps,
+                      'aria-autocomplete': 'list',
+                      'aria-controls': 'company-search-listbox',
+                      'aria-expanded': params.InputProps?.['aria-expanded'] || false,
+                      id: 'company-search'
                     }}
                     InputProps={{
                       ...params.InputProps,
@@ -163,12 +173,14 @@ class Main extends React.Component {
                     }}
                   />
                 )}
+                ListboxProps={{
+                  id: 'company-search-listbox'
+                }}
               />
-              {/* </Tooltip> */}
-            </Grid>
+            </Tooltip>
           </Grid>
-        </div>
-      </React.Fragment>
+        </Grid>
+      </main>
     );
   }
 }

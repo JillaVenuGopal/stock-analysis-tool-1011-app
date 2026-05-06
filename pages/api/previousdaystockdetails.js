@@ -6,79 +6,76 @@ export default async (req, res, next) => {
       "https://raw.githubusercontent.com/saikr789/stock-analysis-tool-1011-data/master/Data/companywithid.json";
     const previousdaystockdetailsURL =
       "https://raw.githubusercontent.com/saikr789/stock-analysis-tool-1011-data/master/Data/Stock/previousdaystockdetails.csv";
+
+    // Sanitize and validate 'company' query parameter
     let company = req.query["company"];
+    if (company !== undefined) {
+      company = company.trim().toUpperCase();
+      if (!/^[A-Z0-9]+$/.test(company)) {
+        return res.status(400).json({ error: "Invalid company parameter format." });
+      }
+    }
+
     if (company === undefined) {
-      axios
-        .get(previousdaystockdetailsURL)
-        .then((t) => {
-          if (t.status === 200) {
-            let previousdaystockdetails = [];
-            let rows = t.data.split("\n");
-            const header = rows[0].split(",");
-            for (let i = 1; i < rows.length; i++) {
-              const row = rows[i];
-              const cols = row.split(",");
-              var result = cols.reduce(function (result, field, index) {
-                result[header[index].replace(/(\r\n|\n|\r)/gm, "")] =
-                  field.replace(/(\r\n|\n|\r)/gm, "");
+      const response = await axios.get(previousdaystockdetailsURL);
+      if (response.status === 200) {
+        const previousdaystockdetails = [];
+        const rows = response.data.split("\n");
+        const header = rows[0].split(",").map(h => h.trim());
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i];
+          if (!row.trim()) continue; // Skip empty lines
+          const cols = row.split(",");
+          const result = cols.reduce((result, field, index) => {
+            result[header[index]] = field.trim();
+            return result;
+          }, {});
+          previousdaystockdetails.push(result);
+        }
+        return res.status(200).json(previousdaystockdetails);
+      } else {
+        return res.status(502).json({ error: "Failed to fetch stock details." });
+      }
+    } else {
+      const companyResponse = await axios.get(companywithidURL);
+      if (companyResponse.status === 200) {
+        const companywithid = companyResponse.data;
+        const code = parseInt(companywithid[company], 10);
+        if (isNaN(code)) {
+          return res.status(404).json({ error: "Company code not found." });
+        }
+
+        const stockResponse = await axios.get(previousdaystockdetailsURL);
+        if (stockResponse.status === 200) {
+          const rows = stockResponse.data.split("\n");
+          const header = rows[0].split(",").map(h => h.trim());
+          const codeindex = header.indexOf("Code");
+          if (codeindex === -1) {
+            return res.status(500).json({ error: "Stock data format invalid." });
+          }
+
+          for (let i = 1; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row.trim()) continue;
+            const cols = row.split(",");
+            if (parseInt(cols[codeindex], 10) === code) {
+              const result = cols.reduce((result, field, index) => {
+                result[header[index]] = field.trim();
                 return result;
               }, {});
-              previousdaystockdetails.push(result);
+              return res.status(200).json(result);
             }
-            res.send(previousdaystockdetails);
-          } else {
-            res.status(404).send({ error: "error" });
           }
-        })
-        .catch((error) => {
-          console.log(error);
-          res.status(404).send({ error: "error" });
-        });
-    } else {
-      company = company.toUpperCase();
-      axios
-        .get(companywithidURL)
-        .then((s) => {
-          if (s.status === 200) {
-            const companywithid = s.data;
-            const code = parseInt(companywithid[company]);
-            axios
-              .get(previousdaystockdetailsURL)
-              .then((t) => {
-                if (t.status === 200) {
-                  let rows = t.data.split("\n");
-                  const header = rows[0].split(",");
-                  const codeindex = header.indexOf("Code");
-                  for (let i = 0; i < rows.length; i++) {
-                    const row = rows[i];
-                    const cols = row.split(",");
-                    if (parseInt(cols[codeindex]) === code) {
-                      var result = cols.reduce(function (result, field, index) {
-                        result[header[index].replace(/(\r\n|\n|\r)/gm, "")] =
-                          field.replace(/(\r\n|\n|\r)/gm, "");
-                        return result;
-                      }, {});
-                      res.send(result);
-                      break;
-                    }
-                  }
-                }
-              })
-              .catch((error) => {
-                console.log(error);
-                res.status(404).send({ error: "error" });
-              });
-          } else {
-            res.status(404).send({ error: "error" });
-          }
-        })
-        .catch((error) => {
-          console.log(error);
-          res.status(404).send({ error: "error" });
-        });
+          return res.status(404).json({ error: "Stock details for company not found." });
+        } else {
+          return res.status(502).json({ error: "Failed to fetch stock details." });
+        }
+      } else {
+        return res.status(502).json({ error: "Failed to fetch company data." });
+      }
     }
   } catch (error) {
-    console.log(error);
-    res.status(404).send({ error: "error" });
+    console.error(error);
+    return res.status(500).json({ error: "Internal server error." });
   }
 };

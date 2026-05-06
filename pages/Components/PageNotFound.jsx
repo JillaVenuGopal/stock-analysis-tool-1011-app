@@ -1,22 +1,21 @@
-import { Typography } from "@material-ui/core";
 import React from "react";
+import { Typography, Box } from "@material-ui/core";
 
 class PageNotFound extends React.Component {
-  componentDidMount = () => {
+  componentDidMount() {
+    document.title = "Page Not Found - Instagram";
     console.log("PageNotFound");
-  };
+  }
 
   render() {
     return (
-      <React.Fragment>
-        <div
-          style={{
-            padding: "25px",
-          }}
-        >
-          <Typography variant="h4">PageNotFound</Typography>
-        </div>
-      </React.Fragment>
+      <main aria-label="Page Not Found">
+        <Box p={3}>
+          <Typography variant="h4" component="h1">
+            Page Not Found
+          </Typography>
+        </Box>
+      </main>
     );
   }
 }

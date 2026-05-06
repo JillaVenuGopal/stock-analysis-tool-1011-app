@@ -141,12 +141,13 @@ class Home extends React.Component {
           className={clsx(classes.appBar, {
             [classes.appBarShift]: open
           })}
-          style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}
+          style={{ backgroundColor: "#007A4D", color: "#FFFFFF" }}
+          role="banner"
         >
           <Toolbar>
             <IconButton
               color="inherit"
-              aria-label="open drawer"
+              aria-label="Open navigation drawer"
               onClick={this.handleDrawerOpen}
               edge="start"
               className={clsx(classes.menuButton, open && classes.hide)}
@@ -165,13 +166,26 @@ class Home extends React.Component {
             classes={{
               paper: classes.drawerPaper
             }}
+            role="navigation"
+            aria-label="Primary navigation drawer"
+            ModalProps={{
+              keepMounted: true
+            }}
+            PaperProps={{
+              'aria-hidden': !open
+            }}
           >
             <div
               className={classes.drawerHeader}
-              style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}
+              style={{ backgroundColor: "#007A4D", color: "#FFFFFF" }}
             >
-              <Typography variant="h4">Stock Vestor</Typography>
-              <IconButton onClick={this.handleDrawerClose}>
+              <Typography variant="h4" id="drawer-title">
+                Stock Vestor
+              </Typography>
+              <IconButton
+                onClick={this.handleDrawerClose}
+                aria-label="Close navigation drawer"
+              >
                 {theme.direction === "ltr" ? (
                   <ChevronLeftIcon />
                 ) : (
@@ -180,12 +194,15 @@ class Home extends React.Component {
               </IconButton>
             </div>
             <Divider />
-            <SideBar />
+            <SideBar aria-labelledby="drawer-title" />
           </Drawer>
           <main
             className={clsx(classes.content, {
               [classes.contentShift]: open
             })}
+            role="main"
+            tabIndex={-1}
+            aria-live="polite"
           >
             <Switch>
               <Route exact path="/" component={Main} />

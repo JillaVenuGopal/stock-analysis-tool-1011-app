@@ -6,7 +6,9 @@ class App extends React.Component {
   render() {
     return (
       <HashRouter>
-        <Home />
+        <main role="main">
+          <Home />
+        </main>
       </HashRouter>
     );
   }

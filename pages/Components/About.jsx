@@ -9,10 +9,11 @@ const styles = (theme) => ({
     height: 50,
   },
   color: {
-    color: "#ffffff",
-    backgroundColor: "#FF8C00",
+    color: "#000000",
+    backgroundColor: "#15A85D", // Darker green for better contrast
   },
 });
+
 class About extends React.Component {
   componentDidMount = () => {
     console.log("About");
@@ -21,45 +22,35 @@ class About extends React.Component {
   render() {
     const { classes } = this.props;
     return (
-      <React.Fragment>
-        <div
-          style={{
-            padding: "25px",
-            margin: "10px",
-          }}
-        >
+      <main>
+        <section aria-labelledby="about-us-title" style={{ padding: "25px", margin: "10px" }}>
           <Typography
-            variant="h4"
-            style={{
-              color: "#0D19A3",
-            }}
+            id="about-us-title"
+            variant="h2"
+            style={{ color: "#0D19A3" }}
             align="center"
+            component="h1"
           >
             About Us
           </Typography>
-          <Typography variant="h6" align="left">
-            <span style={{ backgroundColor: "#15DB95", color: "#0D19A3" }}>
+          <Typography variant="body1" align="left">
+            <span
+              style={{ backgroundColor: "#15A85D", color: "#FFFFFF", padding: "0 4px" }}
+              aria-label="Stock Vestor"
+            >
               Stock Vestor
             </span>{" "}
-            is a tool for investors to optimize their returns of the given
-            company in midterm investments. This tool considers each stock,
-            understands the trend of the stock for short and longer periods,
-            evaluates volatility and risk of the stock, assesses the effect of
-            market sentiment and corporate actions on the stock and advise
-            investors on entry and exit of that stock.
+            is a tool for investors to optimize their returns of the given company in midterm investments. This tool considers each stock, understands the trend of the stock for short and longer periods, evaluates volatility and risk of the stock, assesses the effect of market sentiment and corporate actions on the stock and advises investors on entry and exit of that stock.
           </Typography>
-          <Typography variant="h6" align="left" style={{ marginTop: "20px" }}>
-            We are a team of analytics experts who utilize their skills in both
-            technology find trends and manage data.
+          <Typography variant="body1" align="left" style={{ marginTop: "20px" }}>
+            We are a team of analytics experts who utilize their skills in both technology find trends and manage data.
           </Typography>
           <Typography
-            variant="h4"
-            style={{
-              marginTop: "20px",
-              marginBottom: "20px",
-              color: "#0D19A3",
-            }}
+            variant="h3"
+            style={{ marginTop: "20px", marginBottom: "20px", color: "#0D19A3" }}
             align="center"
+            component="h2"
+            id="team-title"
           >
             Team
           </Typography>
@@ -67,87 +58,65 @@ class About extends React.Component {
             container
             direction="column"
             spacing={3}
-            justify="center"
+            justifyContent="center"
             alignItems="center"
+            role="list"
+            aria-labelledby="team-title"
           >
-            <Grid container item spacing={3}>
-              <Grid item>
-                <Avatar
-                  className={clsx(classes.large, classes.color)}
-                  alt="Arun Kumar Parayatham"
-                  src="/images/arun.png"
-                >
-                  <Typography variant="h2" component="h2">
-                    A
-                  </Typography>
-                </Avatar>
-              </Grid>
-              <Grid item>
-                <Link href="https://github.com/aparayatham">
-                  <Avatar className={clsx(classes.large)}>
-                    <GitHubIcon color="disabled" fontSize="large" />
+            {[
+              {
+                name: "Arun Kumar Parayatham",
+                image: "/images/arun.png",
+                github: "https://github.com/aparayatham",
+                initial: "A",
+              },
+              {
+                name: "Venu Gopal Jilla",
+                image: "/images/venu.png",
+                github: "https://github.com/VenuGopalJilla",
+                initial: "V",
+              },
+              {
+                name: "Venkata Sai Krishna Nama",
+                image: "/images/sai.png",
+                github: "https://www.github.com/saikr789",
+                initial: "V",
+              },
+            ].map(({ name, image, github, initial }) => (
+              <Grid container item spacing={3} key={name} role="listitem" alignItems="center">
+                <Grid item>
+                  <Avatar
+                    className={clsx(classes.large, classes.color)}
+                    alt={name}
+                    src={image}
+                  >
+                    <span aria-hidden="true" style={{ fontSize: "1.5rem", fontWeight: "bold" }}>
+                      {initial}
+                    </span>
                   </Avatar>
-                </Link>
-              </Grid>
-              <Grid item>
-                <Typography variant="h4" component="h4">
-                  Arun Kumar Parayatham
-                </Typography>
-              </Grid>
-            </Grid>
-            <Grid container item spacing={3}>
-              <Grid item>
-                <Avatar
-                  className={clsx(classes.large, classes.color)}
-                  alt="Venu Gopal Jilla"
-                  src="/images/venu.png"
-                >
-                  <Typography variant="h2" component="h2">
-                    V
+                </Grid>
+                <Grid item>
+                  <Link
+                    href={github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`GitHub profile of ${name}, opens in new tab`}
+                  >
+                    <Avatar className={classes.large} role="img" aria-hidden="true">
+                      <GitHubIcon color="action" fontSize="large" />
+                    </Avatar>
+                  </Link>
+                </Grid>
+                <Grid item>
+                  <Typography variant="h5" component="h3">
+                    {name}
                   </Typography>
-                </Avatar>
+                </Grid>
               </Grid>
-              <Grid item>
-                <Link href="https://github.com/VenuGopalJilla">
-                  <Avatar className={clsx(classes.large)}>
-                    <GitHubIcon color="disabled" fontSize="large" />
-                  </Avatar>
-                </Link>
-              </Grid>
-              <Grid item>
-                <Typography variant="h4" component="h4">
-                  Venu Gopal Jilla
-                </Typography>
-              </Grid>
-            </Grid>
-            <Grid container item spacing={3}>
-              <Grid item>
-                <Avatar
-                  className={clsx(classes.large, classes.color)}
-                  alt="Venkata Sai Krishna Nama"
-                  src="/images/sai.png"
-                >
-                  <Typography variant="h2" component="h2">
-                    V
-                  </Typography>
-                </Avatar>
-              </Grid>
-              <Grid item>
-                <Link href="https://www.github.com/saikr789">
-                  <Avatar className={clsx(classes.large)}>
-                    <GitHubIcon color="disabled" fontSize="large" />
-                  </Avatar>
-                </Link>
-              </Grid>
-              <Grid item>
-                <Typography variant="h4" component="h4">
-                  Venkata Sai Krishna Nama
-                </Typography>
-              </Grid>
-            </Grid>
+            ))}
           </Grid>
-        </div>
-      </React.Fragment>
+        </section>
+      </main>
     );
   }
 }

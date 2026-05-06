@@ -12,13 +12,27 @@ const styles = (theme) => ({
     justifyContent: "center",
     backgroundColor: "inherit",
     "&:hover": {
-      backgroundColor: "#15DB95",
-      color: "#0D19A3",
+      backgroundColor: "#0D19A3", // Changed for better contrast
+      color: "#FFFFFF", // Changed for better contrast
+      outline: "2px solid #15DB95", // Visible focus indicator
+      outlineOffset: "2px"
     },
+    "&:focus-visible": {
+      outline: "2px solid #15DB95",
+      outlineOffset: "2px"
+    }
   },
   navlink: {
     textDecoration: "none",
+    color: "inherit",
+    display: "block"
   },
+  list: {
+    listStyle: "none",
+    padding: 0,
+    margin: 0,
+    backgroundColor: "inherit"
+  }
 });
 
 class Top extends React.Component {
@@ -88,30 +102,45 @@ class Top extends React.Component {
           }}
         >
           {this.state.loading ? (
-            <Loader style={{ paddingLeft: "50%" }} />
+            <Loader
+              style={{ paddingLeft: "50%" }}
+              type="ThreeDots"
+              color="#15DB95"
+              height={80}
+              width={80}
+              aria-label="Loading top companies"
+              role="status"
+              visible={true}
+            />
           ) : (
             <div style={{ backgroundColor: "inherit" }}>
-              <Paper elevation={0} className={classes.paper}>
-                <Typography variant="h4">
-                  Top {this.state.num} Companies for{" "}
+              <Paper elevation={0} className={classes.paper} component="section" aria-labelledby="top-companies-heading">
+                <Typography variant="h2" id="top-companies-heading">
+                  Top {this.state.num} Companies for{' '}
                   {this.state.type === "buy" ? "Investing" : "Trading"}
                 </Typography>
               </Paper>
-              {this.state.topCompanies.map((company) => {
-                return (
-                  <NavLink
-                    className={classes.navlink}
-                    key={company.toString()}
-                    to={{
-                      pathname: "/companydetails/" + company,
-                    }}
-                  >
-                    <Paper elevation={0} className={classes.paper}>
-                      <Typography variant="h6">{company}</Typography>
-                    </Paper>
-                  </NavLink>
-                );
-              })}
+              <nav aria-label="Top companies list">
+                <ul className={classes.list}>
+                  {this.state.topCompanies.map((company) => {
+                    return (
+                      <li key={company.toString()}>
+                        <NavLink
+                          className={classes.navlink}
+                          to={{
+                            pathname: "/companydetails/" + company,
+                          }}
+                          aria-label={`View details for ${company}`}
+                        >
+                          <Paper elevation={0} className={classes.paper} tabIndex={-1}>
+                            <Typography variant="h3">{company}</Typography>
+                          </Paper>
+                        </NavLink>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
             </div>
           )}
         </div>

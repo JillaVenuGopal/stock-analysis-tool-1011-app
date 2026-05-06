@@ -19,10 +19,13 @@ import { withStyles } from "@material-ui/core/styles";
 
 const styles = (theme) => ({
   tooltip: {
-    // backgroundColor: "#15DB95",
-    backgroundColor: "#f0f0f0",
-    color: "#000000",
+    backgroundColor: "#000000",
+    color: "#FFFFFF",
     maxWidth: "none"
+  },
+  focusVisible: {
+    outline: '2px solid #15DB95',
+    outlineOffset: '2px'
   }
 });
 
@@ -54,7 +57,7 @@ class Simulation extends React.Component {
     if (days == prevdays && prevdate == curdate) {
       return;
     }
-    this.setState({ days: days }, () => {
+    this.setState({ days: days, tooltipopen: false }, () => {
       localStorage.setItem("days", JSON.stringify(this.state.days));
     });
 
@@ -97,9 +100,13 @@ class Simulation extends React.Component {
   exportToCSV = () => {
     return (
       <GridToolbarContainer>
-        <GridToolbarExport />
+        <GridToolbarExport aria-label="Export data to CSV" />
       </GridToolbarContainer>
     );
+  };
+
+  handleTooltipClose = () => {
+    this.setState({ tooltipopen: false });
   };
 
   render() {
@@ -115,20 +122,31 @@ class Simulation extends React.Component {
         >
           <Tooltip
             open={this.state.tooltipopen}
+            onClose={this.handleTooltipClose}
             classes={{ tooltip: classes.tooltip }}
             title={
-              <Typography variant="h6" className={classes.primary}>
-                sign in to access
+              <Typography variant="h6" className={classes.primary} role="tooltip">
+                Sign in to access
               </Typography>
             }
             interactive
+            enterTouchDelay={0}
+            leaveTouchDelay={3000}
+            disableFocusListener={false}
+            disableHoverListener={false}
+            disableTouchListener={false}
           >
-            <FormControl style={{ minWidth: "150px" }} variant="outlined">
-              <InputLabel>days</InputLabel>
+            <FormControl style={{ minWidth: "150px" }} variant="outlined" fullWidth>
+              <InputLabel htmlFor="days-select">Days</InputLabel>
               <Select
                 style={{ width: "100%" }}
-                labelId="days"
-                id="days"
+                labelId="days-label"
+                id="days-select"
+                inputProps={{
+                  id: 'days-select',
+                  'aria-describedby': this.state.tooltipopen ? 'days-tooltip' : undefined
+                }}
+                label="Days"
                 onChange={(e) => {
                   const val = e.target.value;
                   if (logged === true) {
@@ -141,11 +159,19 @@ class Simulation extends React.Component {
                   }
                 }}
                 value={this.state.days}
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      maxHeight: 48 * 4.5 + 8,
+                      width: 250
+                    }
+                  }
+                }}
               >
                 {[30, 60, 90, 180, 360, 720].map((period) => {
                   return (
-                    <MenuItem key={period.toString()} value={period}>
-                      {period}
+                    <MenuItem key={period.toString()} value={period} aria-label={`${period} days`}> {/* Added aria-label for clarity */}
+                      {period} days
                     </MenuItem>
                   );
                 })}
@@ -154,18 +180,44 @@ class Simulation extends React.Component {
           </Tooltip>
 
           {this.state.loading ? (
-            <Loader />
+            <div role="status" aria-live="polite" aria-busy="true">
+              <Loader
+                type="ThreeDots"
+                color="#15DB95"
+                height={80}
+                width={80}
+                aria-label="Loading data"
+              />
+            </div>
           ) : (
-            this.state.rows != 0 && (
+            this.state.rows.length !== 0 && (
               <DataGrid
                 rows={this.state.rows}
                 columns={this.state.cols}
                 autoHeight
                 disableSelectionOnClick
-                // hideFooterPagination
-                // hideFooter
                 components={{
                   Toolbar: this.exportToCSV
+                }}
+                aria-label="Simulation data table"
+                getRowId={(row) => row.id || row.company || JSON.stringify(row)}
+                pagination
+                pageSize={25}
+                rowsPerPageOptions={[25, 50, 100]}
+                componentsProps={{
+                  pagination: {
+                    'aria-label': 'Table pagination'
+                  }
+                }}
+                sx={{
+                  '& .MuiDataGrid-cell:focus': {
+                    outline: '2px solid #15DB95',
+                    outlineOffset: '2px'
+                  },
+                  '& .MuiDataGrid-columnHeader:focus': {
+                    outline: '2px solid #15DB95',
+                    outlineOffset: '2px'
+                  }
                 }}
               />
             )
